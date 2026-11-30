@@ -24,17 +24,14 @@ from services.llm_service import (
     ask_ai,
     summarize_passage,
     summarize_highlight,
+    generate_summary,
+    generate_tags,
     TOKEN_LIMIT_FALLBACK,
     is_token_or_rate_limit_error,
 )
 from youtube_transcript_api import YouTubeTranscriptApi
-from groq import Groq
 
 logger = logging.getLogger(__name__)
-
-# Initialize Groq client
-groq_api_key = os.getenv("GROQ_API_KEY")
-groq_client = Groq(api_key=groq_api_key) if groq_api_key else None
 
 # Compatibility patch for YouTubeTranscriptApi.get_transcript across package versions
 def _fetch_transcript_compat(vid: str):
@@ -67,79 +64,9 @@ def _is_youtube_url(url: str) -> bool:
     except Exception:
         return False
 
-def parse_summary_and_tags(output_text: str) -> tuple[List[str], List[str]]:
-    """Parse Groq model response for 3 bullet points and comma-separated tags."""
-    lines = [line.strip() for line in output_text.strip().splitlines() if line.strip()]
-    tag_line = None
-    remaining_lines = []
-
-    for line in lines:
-        lower = line.lower()
-        if lower.startswith("tags:") or lower.startswith("**tags:**") or lower.startswith("tags :"):
-            tag_line = re.sub(r'^\*?\*?tags:?\*?\*?', '', line, flags=re.IGNORECASE).strip()
-        else:
-            remaining_lines.append(line)
-
-    if not tag_line and remaining_lines:
-        last_line = remaining_lines[-1]
-        if "," in last_line and not re.match(r'^[•\-\*\d\.]', last_line):
-            tag_line = last_line
-            remaining_lines = remaining_lines[:-1]
-
-    tags = []
-    if tag_line:
-        tags = [t.strip().strip("*`") for t in tag_line.split(",") if t.strip()]
-
-    bullets = []
-    for line in remaining_lines:
-        cleaned = re.sub(r'^[•\-\*\d\.\s]+', '', line).strip()
-        cleaned = re.sub(r'^\*\*(.*?)\*\*$', r'\1', cleaned).strip()
-        if cleaned and len(cleaned) > 5 and not cleaned.lower().startswith("summary:"):
-            bullets.append(cleaned)
-
-    if not bullets:
-        bullets = ["Overview of key insights and core discussion from the source content."]
-    if not tags:
-        tags = ["Reading", "Insights", "General"]
-
-    return bullets[:5], tags[:5]
-
 def generate_groq_summary_and_tags(content_text: str) -> tuple[List[str], List[str]]:
-    """Groq Summarization with Smart Truncation: first 40,000 characters."""
-    safe_text_for_summary = content_text[:40000]
-    prompt = f"Summarize the following content in 3 short bullet points, and provide 3 relevant tags comma-separated. Content: {safe_text_for_summary}"
-
-    raw_response = None
-    if groq_client:
-        # Call Groq API using configured model with fallback to available active models
-        primary_model = os.getenv("GROQ_MODEL", "llama-3.1-8b-instant")
-        models_to_try = list(dict.fromkeys([primary_model, "llama-3.1-8b-instant", "openai/gpt-oss-20b"]))
-        for model_name in models_to_try:
-            try:
-                resp = groq_client.chat.completions.create(
-                    model=model_name,
-                    messages=[{"role": "user", "content": prompt}],
-                    max_tokens=350,
-                    temperature=0.2,
-                )
-                raw_response = resp.choices[0].message.content
-                if raw_response:
-                    break
-            except Exception as e:
-                logger.exception("Groq summary/tags generation failed for model %s: %s", model_name, e)
-                continue
-
-    if not raw_response:
-        return (
-            [
-                "Key insights and overview extracted from the source content.",
-                "Primary topics and essential arguments summarized.",
-                "Automated AI processing successfully indexed this entry."
-            ],
-            ["insights", "reading", "general"]
-        )
-
-    return parse_summary_and_tags(raw_response)
+    """Delegate summary and tag generation to the multi-provider AI router in llm_service."""
+    return generate_summary(content_text), generate_tags(content_text)
 
 router = APIRouter(
     prefix="/articles",
@@ -237,7 +164,7 @@ async def ingest_article(
         # Reading time calculation
         reading_time = max(1, math.ceil(len(content_text.split()) / 200))
 
-        # --- 3. Groq Summarization with Smart Truncation (:40000) ---
+        # --- 3. Multi-provider AI Summarization & Tagging ---
         summary_bullets, tag_names = generate_groq_summary_and_tags(content_text)
 
         # --- 4. Database Save with FULL text using content=content_text ---
