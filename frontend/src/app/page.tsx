@@ -1,12 +1,15 @@
 'use client';
 
-import React from 'react';
+import React, { useState } from 'react';
 import Link from 'next/link';
+import { useRouter } from 'next/navigation';
 import { 
   Sparkles, Headphones, BookOpen, ArrowRight, Check
 } from 'lucide-react';
 import HeroAnimator from '../components/HeroAnimator';
 import Sidebar from '../components/Sidebar';
+import { useAuth } from '../context/AuthContext';
+import { getToken } from '../lib/api';
 
 // Lucide-style Youtube Icon
 function Youtube({ className = "w-6 h-6", ...props }: React.SVGProps<SVGSVGElement>) {
@@ -30,6 +33,43 @@ function Youtube({ className = "w-6 h-6", ...props }: React.SVGProps<SVGSVGEleme
 }
 
 export default function LandingPage() {
+  const router = useRouter();
+  const { user, isAuthenticated, loading: authLoading, verifySession } = useAuth();
+  const [checkingAuth, setCheckingAuth] = useState(false);
+
+  const isVerifiedSession = !authLoading && isAuthenticated && Boolean(user);
+
+  const handleProtectedNavigation = async (
+    e: React.MouseEvent<HTMLAnchorElement>,
+    targetRoute: string
+  ) => {
+    e.preventDefault();
+    if (checkingAuth) return;
+
+    if (!authLoading) {
+      if (isAuthenticated && user && getToken()) {
+        router.push(targetRoute);
+      } else {
+        router.push('/login');
+      }
+      return;
+    }
+
+    // Auth check is still in flight: verify synchronously/async before routing
+    if (!getToken()) {
+      router.push('/login');
+      return;
+    }
+
+    setCheckingAuth(true);
+    try {
+      const ok = await verifySession();
+      router.push(ok ? targetRoute : '/login');
+    } finally {
+      setCheckingAuth(false);
+    }
+  };
+
   return (
     <main className="min-h-screen bg-background text-foreground selection:bg-accent/25 font-sans transition-colors duration-300">
       
@@ -48,10 +88,12 @@ export default function LandingPage() {
 
         <div className="flex items-center justify-center gap-4">
           <Link
-            href="/dashboard"
+            href={isVerifiedSession ? '/dashboard' : '/login'}
+            onClick={(e) => handleProtectedNavigation(e, '/dashboard')}
+            aria-busy={checkingAuth}
             className="px-8 py-3 rounded-full bg-accent hover:bg-accent-hover text-accent-foreground font-medium hover:scale-105 transition-transform shadow-lg inline-flex items-center gap-2"
           >
-            <span>Start Reading</span>
+            <span>{checkingAuth ? 'Checking session...' : 'Start Reading'}</span>
             <ArrowRight className="w-4 h-4" />
           </Link>
         </div>
@@ -195,10 +237,18 @@ export default function LandingPage() {
           </div>
 
           <div className="flex items-center gap-6 text-xs text-body">
-            <Link href="/dashboard" className="hover:text-foreground transition-colors font-medium">
+            <Link
+              href={isVerifiedSession ? '/dashboard' : '/login'}
+              onClick={(e) => handleProtectedNavigation(e, '/dashboard')}
+              className="hover:text-foreground transition-colors font-medium"
+            >
               Open Dashboard
             </Link>
-            <Link href="/vocabulary" className="hover:text-foreground transition-colors font-medium">
+            <Link
+              href={isVerifiedSession ? '/vocabulary' : '/login'}
+              onClick={(e) => handleProtectedNavigation(e, '/vocabulary')}
+              className="hover:text-foreground transition-colors font-medium"
+            >
               Vocabulary
             </Link>
             <Link href="/login" className="hover:text-foreground transition-colors font-medium">

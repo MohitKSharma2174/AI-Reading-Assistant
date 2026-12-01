@@ -1,6 +1,6 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
+import React, { createContext, useCallback, useContext, useEffect, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import {
   login as apiLogin,
@@ -17,6 +17,7 @@ interface AuthContextType {
   loading: boolean;
   loginUser: (email: string, pass: string) => Promise<void>;
   signupUser: (email: string, pass: string) => Promise<void>;
+  verifySession: () => Promise<boolean>;
   logout: () => void;
 }
 
@@ -28,32 +29,34 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
   const [loading, setLoading] = useState<boolean>(true);
   const router = useRouter();
 
-  // Load user session on mount
-  useEffect(() => {
-    async function loadUserSession() {
-      const token = getToken();
-      if (!token) {
-        setIsAuthenticated(false);
-        setUser(null);
-        setLoading(false);
-        return;
-      }
-
-      try {
-        const u = await getCurrentUser();
-        setUser(u);
-        setIsAuthenticated(true);
-      } catch {
-        removeToken();
-        setUser(null);
-        setIsAuthenticated(false);
-      } finally {
-        setLoading(false);
-      }
+  const verifySession = useCallback(async (): Promise<boolean> => {
+    const token = getToken();
+    if (!token) {
+      setIsAuthenticated(false);
+      setUser(null);
+      setLoading(false);
+      return false;
     }
 
-    loadUserSession();
+    try {
+      const u = await getCurrentUser();
+      setUser(u);
+      setIsAuthenticated(true);
+      return true;
+    } catch {
+      removeToken();
+      setUser(null);
+      setIsAuthenticated(false);
+      return false;
+    } finally {
+      setLoading(false);
+    }
   }, []);
+
+  // Load user session on mount
+  useEffect(() => {
+    verifySession();
+  }, [verifySession]);
 
   const loginUser = async (email: string, pass: string) => {
     await apiLogin(email, pass);
@@ -94,6 +97,7 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
         loading,
         loginUser,
         signupUser,
+        verifySession,
         logout,
       }}
     >

@@ -7,7 +7,7 @@ import {
   ArrowLeft, Clock, Tag as TagIcon, Sparkles, BookOpen, AlertCircle, 
   RefreshCw, MessageSquare, Trash2, X, Library, BookMarked, User as UserIcon, Plus, 
   Globe, MessageCircle, Send, Check, LogOut, Sun, Moon, Eye, Bookmark, BookText,
-  PanelLeftClose, PanelLeftOpen, Bot, PlayCircle, FileText, Search
+  PanelLeftClose, PanelLeftOpen, PanelRightClose, PlayCircle, FileText, Search
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { 
@@ -18,6 +18,7 @@ import {
 import TypographyToolbar, { TypographyConfig } from '../../../components/TypographyToolbar';
 import UrlInputBar from '../../../components/UrlInputBar';
 import AudioPlayer from '../../../components/AudioPlayer';
+import ReadingAssistantCharacter, { ReadingGlassesIcon } from '../../../components/ReadingAssistantCharacter';
 import { useTheme } from '../../../lib/ThemeContext';
 import { useAuth } from '../../../context/AuthContext';
 import { openCommandPalette } from '../../../components/CommandPalette';
@@ -44,7 +45,12 @@ export default function ReaderPage() {
 
   // Focus Mode Sidebar States
   const [isLeftExpanded, setIsLeftExpanded] = useState(true);
-  const [isRightExpanded, setIsRightExpanded] = useState(true);
+  const [isRightExpanded, setIsRightExpanded] = useState(false);
+
+  // Ensure the AI Companion panel starts collapsed whenever a new article opens
+  useEffect(() => {
+    setIsRightExpanded(false);
+  }, [id]);
 
   // Ingest Modal state
   const [isIngestOpen, setIsIngestOpen] = useState(false);
@@ -112,7 +118,9 @@ export default function ReaderPage() {
       if (prev.index === index && prev.length === length) return prev;
       return { index, length };
     });
-    setIsPlaying(index > -1);
+    if (index > -1) {
+      setIsPlaying(true);
+    }
   }, []);
 
   // Auto-scroll the reading canvas when speech position changes
@@ -187,7 +195,7 @@ export default function ReaderPage() {
   // Protect Route: Redirect to /login if unauthenticated
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
-      router.push('/login');
+      router.replace('/login');
     }
   }, [isAuthenticated, authLoading, router]);
 
@@ -510,10 +518,9 @@ export default function ReaderPage() {
         {/* Header Title */}
         <div className={`p-4 border-b border-border flex items-center ${isLeftExpanded ? 'justify-between' : 'justify-center'}`}>
           <Link 
-            href="/" 
-            onClick={(e) => { if (!isLeftExpanded) { e.preventDefault(); setIsLeftExpanded(true); } }}
+            href="/dashboard"
             className={`flex items-center gap-2.5 group ${!isLeftExpanded ? 'justify-center' : ''}`} 
-            title="AARC Reading Companion"
+            title="AARC Reading Companion — Back to Library"
           >
             <div className="w-9 h-9 rounded-xl bg-accent flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-200 shrink-0">
               <BookOpen className="w-4.5 h-4.5 text-accent-foreground" />
@@ -863,7 +870,7 @@ export default function ReaderPage() {
             <div className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${
               isChatMode ? 'bg-accent text-accent-foreground shadow-sm' : 'bg-nav-active-bg text-nav-active-text'
             }`}>
-              <Sparkles className="w-4 h-4 fill-current/25" />
+              <ReadingGlassesIcon animated={false} className="w-5 h-5" />
             </div>
             <div>
               <h3 className="font-extrabold text-xs text-foreground tracking-tight leading-none">
@@ -897,11 +904,11 @@ export default function ReaderPage() {
             <button
               type="button"
               onClick={() => setIsRightExpanded(false)}
-              className="p-1 hover:bg-foreground/5 text-muted hover:text-foreground rounded-lg transition-colors cursor-pointer ml-1"
-              title="Close AI Sidebar"
-              aria-label="Close AI Sidebar"
+              className="p-1.5 hover:bg-foreground/5 text-muted hover:text-foreground rounded-lg transition-colors cursor-pointer ml-1"
+              title="Collapse Reading Assistant"
+              aria-label="Collapse Reading Assistant"
             >
-              <X className="w-4 h-4" />
+              <PanelRightClose className="w-4 h-4" />
             </button>
           </div>
         </div>
@@ -1204,17 +1211,9 @@ export default function ReaderPage() {
         </form>
       </aside>
 
-      {/* Floating Action Button (FAB) when Right Sidebar is collapsed */}
+      {/* Custom Reading Assistant Character Trigger when Right Sidebar is collapsed */}
       {!isRightExpanded && (
-        <button
-          type="button"
-          onClick={() => setIsRightExpanded(true)}
-          className="fixed bottom-6 right-6 z-30 p-4 bg-accent text-accent-foreground rounded-full shadow-lg hover:bg-accent-hover transition-all hover:scale-105 cursor-pointer flex items-center justify-center"
-          title="Open AI Companion"
-          aria-label="Open AI Companion"
-        >
-          <Bot className="w-6 h-6" />
-        </button>
+        <ReadingAssistantCharacter onClick={() => setIsRightExpanded(true)} />
       )}
 
       {/* JARGON BUSTER MAGIC TOOLTIP */}

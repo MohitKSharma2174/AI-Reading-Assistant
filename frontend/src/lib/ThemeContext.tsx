@@ -1,6 +1,7 @@
 'use client';
 
 import React, { createContext, useContext, useEffect, useSyncExternalStore } from 'react';
+import { usePathname } from 'next/navigation';
 
 type ThemeType = 'light' | 'sepia' | 'dark';
 
@@ -13,7 +14,7 @@ const THEME_STORAGE_KEY = 'ai_reader_theme';
 const themeListeners = new Set<() => void>();
 
 function getStoredTheme(): ThemeType {
-  if (typeof window === 'undefined') return 'dark';
+  if (typeof window === 'undefined') return 'light';
   try {
     const saved = localStorage.getItem(THEME_STORAGE_KEY);
     if (saved === 'light' || saved === 'sepia' || saved === 'dark') {
@@ -22,11 +23,11 @@ function getStoredTheme(): ThemeType {
   } catch {
     // Ignore storage read errors
   }
-  return 'dark';
+  return 'light';
 }
 
 function getServerThemeSnapshot(): ThemeType {
-  return 'dark';
+  return 'light';
 }
 
 function subscribeTheme(callback: () => void): () => void {
@@ -46,18 +47,22 @@ function subscribeTheme(callback: () => void): () => void {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const theme = useSyncExternalStore(
+  const pathname = usePathname();
+  const savedTheme = useSyncExternalStore(
     subscribeTheme,
     getStoredTheme,
     getServerThemeSnapshot
   );
 
-  // Sync theme class on HTML element when theme changes
+  // Lock landing page ('/') to light theme without overwriting saved user preference
+  const effectiveTheme: ThemeType = pathname === '/' ? 'light' : savedTheme;
+
+  // Sync theme class on HTML element when effective theme or route changes
   useEffect(() => {
     const root = document.documentElement;
     root.classList.remove('light', 'sepia', 'dark');
-    root.classList.add(theme);
-  }, [theme]);
+    root.classList.add(effectiveTheme);
+  }, [effectiveTheme]);
 
   const setTheme = (newTheme: ThemeType) => {
     try {
@@ -69,7 +74,7 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
   };
 
   return (
-    <ThemeContext.Provider value={{ theme, setTheme }}>
+    <ThemeContext.Provider value={{ theme: effectiveTheme, setTheme }}>
       {children}
     </ThemeContext.Provider>
   );

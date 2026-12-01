@@ -1,7 +1,7 @@
 'use client';
 
 import React, { useState, useEffect, useRef } from 'react';
-import { Play, Pause, FastForward, Volume2, Check, ChevronDown, RotateCcw } from 'lucide-react';
+import { Play, Pause, Square, FastForward, Volume2, Check, ChevronDown, RotateCcw } from 'lucide-react';
 
 interface AudioPlayerProps {
   articleText: string;
@@ -25,9 +25,9 @@ export default function AudioPlayer({
   const [isMenuOpen, setIsMenuOpen] = useState<boolean>(false);
 
   const utteranceRef = useRef<SpeechSynthesisUtterance | null>(null);
+  const utteranceIdRef = useRef<number>(0);
   const currentCharIndexRef = useRef<number>(0);
   const currentUtteranceOffsetRef = useRef<number>(0);
-  const isSwitchingRateRef = useRef<boolean>(false);
   const rateSwitchTimeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const menuRef = useRef<HTMLDivElement>(null);
 
@@ -57,23 +57,25 @@ export default function AudioPlayer({
     };
   }, [isMenuOpen]);
 
-  // Stop audio ONLY when component unmounts (e.g., navigating away from article)
+  // Stop audio when component unmounts (e.g., navigating away from article)
   useEffect(() => {
     return () => {
+      utteranceIdRef.current += 1;
       if (rateSwitchTimeoutRef.current) {
         clearTimeout(rateSwitchTimeoutRef.current);
         rateSwitchTimeoutRef.current = null;
       }
       if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
         window.speechSynthesis.cancel();
-        onHighlightRef.current?.(-1, 0);
-        onPlayingChangeRef.current?.(false);
       }
+      utteranceRef.current = null;
+      onHighlightRef.current?.(-1, 0);
+      onPlayingChangeRef.current?.(false);
     };
   }, []);
 
-  // Internal helper to create and start an utterance from a given text offset and speed
-  const startSpeech = (startOffset: number, speedRate: number) => {
+  // Internal helper to create and start an utterance tagged with a monotonic ID
+  const startSpeech = (startOffset: number, speedRate: number, assignedId?: number) => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     const synth = window.speechSynthesis;
 
@@ -83,15 +85,18 @@ export default function AudioPlayer({
     const clampedOffset = Math.max(0, Math.min(startOffset, safeText.length));
     const textToSpeak = safeText.slice(clampedOffset);
     if (!textToSpeak.trim()) {
+      utteranceIdRef.current += 1;
       setIsPlaying(false);
       setIsPaused(false);
       onPlayingChangeRef.current?.(false);
       onHighlightRef.current?.(-1, 0);
       currentCharIndexRef.current = 0;
       currentUtteranceOffsetRef.current = 0;
+      utteranceRef.current = null;
       return;
     }
 
+    const activeId = assignedId ?? ++utteranceIdRef.current;
     currentUtteranceOffsetRef.current = clampedOffset;
     currentCharIndexRef.current = clampedOffset;
 
@@ -100,6 +105,7 @@ export default function AudioPlayer({
     utteranceRef.current = utterance;
 
     utterance.onboundary = (e) => {
+      if (activeId !== utteranceIdRef.current) return;
       if (e.name === 'word') {
         const absoluteIndex = currentUtteranceOffsetRef.current + e.charIndex;
         currentCharIndexRef.current = absoluteIndex;
@@ -114,8 +120,8 @@ export default function AudioPlayer({
     };
 
     utterance.onend = () => {
-      // If we are actively restarting utterance due to a rate change, ignore intermediate onend
-      if (isSwitchingRateRef.current) return;
+      // Ignore stale/cancelled utterances so they never clobber a restarted utterance's state
+      if (activeId !== utteranceIdRef.current) return;
 
       setIsPlaying(false);
       setIsPaused(false);
@@ -127,10 +133,11 @@ export default function AudioPlayer({
     };
 
     utterance.onerror = (e) => {
-      if (isSwitchingRateRef.current) return;
-      if (e.error !== 'interrupted' && e.error !== 'canceled') {
-        console.error('Speech synthesis error:', e);
-      }
+      // Ignore stale utterances or explicit cancellation/interruption events
+      if (activeId !== utteranceIdRef.current) return;
+      if (e.error === 'interrupted' || e.error === 'canceled') return;
+
+      console.error('Speech synthesis error:', e);
       setIsPlaying(false);
       setIsPaused(false);
       onPlayingChangeRef.current?.(false);
@@ -138,10 +145,10 @@ export default function AudioPlayer({
       onHighlightRef.current?.(-1, 0);
     };
 
-    synth.speak(utterance);
     setIsPlaying(true);
     setIsPaused(false);
     onPlayingChangeRef.current?.(true);
+    synth.speak(utterance);
   };
 
   // Play / Pause / Resume
@@ -149,36 +156,74 @@ export default function AudioPlayer({
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     const synth = window.speechSynthesis;
 
-    // If speaking and paused, resume
-    if (synth.speaking && isPaused) {
+    // If speaking and paused (and utterance is still live), resume
+    if (isPaused && synth.speaking && utteranceRef.current) {
       synth.resume();
       setIsPaused(false);
       setIsPlaying(true);
       onPlayingChangeRef.current?.(true);
     }
     // If playing, pause
-    else if (synth.speaking && isPlaying) {
+    else if (isPlaying) {
       synth.pause();
       setIsPaused(true);
       setIsPlaying(false);
       onPlayingChangeRef.current?.(false);
     }
-    // If stopped, start from beginning or resume from paused character
+    // If stopped (or paused after a speed change cancelled the old utterance), start from current position
     else {
+      if (rateSwitchTimeoutRef.current) {
+        clearTimeout(rateSwitchTimeoutRef.current);
+        rateSwitchTimeoutRef.current = null;
+      }
+      const nextId = ++utteranceIdRef.current;
       synth.cancel();
       const startPos = isPaused && currentCharIndexRef.current > 0 ? currentCharIndexRef.current : 0;
-      startSpeech(startPos, playbackRateRef.current);
+      startSpeech(startPos, playbackRateRef.current, nextId);
     }
   };
 
-  // Restart speech from the beginning
+  // Stop speech completely and reset to idle state
+  const handleStop = () => {
+    utteranceIdRef.current += 1;
+    if (rateSwitchTimeoutRef.current) {
+      clearTimeout(rateSwitchTimeoutRef.current);
+      rateSwitchTimeoutRef.current = null;
+    }
+    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
+      window.speechSynthesis.cancel();
+    }
+    utteranceRef.current = null;
+    currentCharIndexRef.current = 0;
+    currentUtteranceOffsetRef.current = 0;
+    setIsPlaying(false);
+    setIsPaused(false);
+    onHighlightRef.current?.(-1, 0);
+    onPlayingChangeRef.current?.(false);
+  };
+
+  // Restart speech from the beginning with monotonic utterance ID guard
   const handleRestart = () => {
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    const safeText = articleText || '';
+    if (!safeText.trim()) return;
+
     const synth = window.speechSynthesis;
+    if (rateSwitchTimeoutRef.current) {
+      clearTimeout(rateSwitchTimeoutRef.current);
+      rateSwitchTimeoutRef.current = null;
+    }
+
+    const nextId = ++utteranceIdRef.current;
     synth.cancel();
     currentCharIndexRef.current = 0;
     currentUtteranceOffsetRef.current = 0;
-    startSpeech(0, playbackRateRef.current);
+    onHighlightRef.current?.(-1, 0);
+    setIsPlaying(true);
+    setIsPaused(false);
+    onPlayingChangeRef.current?.(true);
+
+    startSpeech(0, playbackRateRef.current, nextId);
   };
 
   // Dynamically change speed and restart active utterance seamlessly with new speed
@@ -189,24 +234,30 @@ export default function AudioPlayer({
     if (typeof window === 'undefined' || !('speechSynthesis' in window)) return;
     const synth = window.speechSynthesis;
 
-    // If currently speaking or active, restart speech seamlessly at the new speed from the exact current word
-    if (synth.speaking && isPlaying) {
-      isSwitchingRateRef.current = true;
+    // If currently playing, restart speech seamlessly at the new speed from the current word
+    if (isPlaying) {
+      const nextId = ++utteranceIdRef.current;
       synth.cancel();
 
       if (rateSwitchTimeoutRef.current) {
         clearTimeout(rateSwitchTimeoutRef.current);
       }
 
+      setIsPlaying(true);
+      setIsPaused(false);
+      onPlayingChangeRef.current?.(true);
+
       // Small tick to ensure browser speech engine flushes cancellation before queueing new utterance
       rateSwitchTimeoutRef.current = setTimeout(() => {
         rateSwitchTimeoutRef.current = null;
-        isSwitchingRateRef.current = false;
-        startSpeech(currentCharIndexRef.current, newRate);
+        if (nextId !== utteranceIdRef.current) return;
+        startSpeech(currentCharIndexRef.current, newRate, nextId);
       }, 30);
     } else if (isPaused) {
-      // If paused, prepare next start from the current position with new rate
+      // If paused, cancel current utterance so resume starts from currentCharIndexRef with new rate
+      utteranceIdRef.current += 1;
       synth.cancel();
+      utteranceRef.current = null;
     }
   };
 
@@ -229,29 +280,40 @@ export default function AudioPlayer({
 
       <div className="h-4 w-px bg-border" aria-hidden="true" />
 
-      {/* Play / Pause Button */}
+      {/* Play / Pause / Resume Button */}
       <button
         type="button"
         onClick={togglePlay}
         disabled={!articleText || !articleText.trim()}
-        aria-label={isPlaying ? 'Pause reading aloud' : 'Play reading aloud'}
+        aria-label={isPlaying ? 'Pause reading aloud' : isPaused ? 'Resume reading aloud' : 'Play reading aloud'}
         title={isPlaying ? 'Pause' : isPaused ? 'Resume' : 'Play'}
         className="p-1.5 rounded-full hover:bg-foreground/5 transition-colors cursor-pointer flex items-center justify-center disabled:opacity-40 disabled:cursor-not-allowed text-foreground"
       >
         {isPlaying ? <Pause className="w-4 h-4" /> : <Play className="w-4 h-4 fill-foreground/20" />}
       </button>
 
-      {/* Restart Button (visible when actively playing or paused) */}
+      {/* Stop & Restart Controls (visible whenever actively playing or paused) */}
       {(isPlaying || isPaused) && (
-        <button
-          type="button"
-          onClick={handleRestart}
-          aria-label="Restart from beginning"
-          title="Restart from beginning"
-          className="p-1.5 rounded-full hover:bg-foreground/5 transition-colors cursor-pointer flex items-center justify-center text-body hover:text-foreground"
-        >
-          <RotateCcw className="w-3.5 h-3.5" />
-        </button>
+        <>
+          <button
+            type="button"
+            onClick={handleStop}
+            aria-label="Stop reading aloud"
+            title="Stop"
+            className="p-1.5 rounded-full hover:bg-foreground/5 transition-colors cursor-pointer flex items-center justify-center text-body hover:text-foreground"
+          >
+            <Square className="w-3.5 h-3.5 fill-current/20" />
+          </button>
+          <button
+            type="button"
+            onClick={handleRestart}
+            aria-label="Restart from beginning"
+            title="Restart from beginning"
+            className="p-1.5 rounded-full hover:bg-foreground/5 transition-colors cursor-pointer flex items-center justify-center text-body hover:text-foreground"
+          >
+            <RotateCcw className="w-3.5 h-3.5" />
+          </button>
+        </>
       )}
 
       <div className="h-4 w-px bg-border" aria-hidden="true" />

@@ -37,11 +37,36 @@ export default function RootLayout({
   return (
     <html
       lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} light h-full antialiased`}
       suppressHydrationWarning
     >
       <head>
         <link rel="manifest" href="/manifest.json" crossOrigin="use-credentials" />
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+              (function() {
+                try {
+                  var root = document.documentElement;
+                  var path = window.location.pathname;
+                  root.classList.remove('light', 'sepia', 'dark');
+                  if (path === '/') {
+                    root.classList.add('light');
+                  } else {
+                    var saved = localStorage.getItem('ai_reader_theme');
+                    if (saved === 'light' || saved === 'sepia' || saved === 'dark') {
+                      root.classList.add(saved);
+                    } else {
+                      root.classList.add('light');
+                    }
+                  }
+                } catch (e) {
+                  document.documentElement.classList.add('light');
+                }
+              })();
+            `,
+          }}
+        />
       </head>
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <ThemeProvider>

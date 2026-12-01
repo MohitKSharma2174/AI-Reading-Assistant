@@ -262,3 +262,42 @@ mark {
 .animate-tooltipAppear {
   animation: tooltipAppear 0.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
 }
+
+@keyframes assistantBlink {
+  0%, 93%, 100% {
+    transform: scaleY(1);
+  }
+  96.5% {
+    transform: scaleY(0.1);
+  }
+}
+
+@keyframes assistantHoverBlink {
+  0%, 100% {
+    transform: scaleY(1);
+  }
+  45% {
+    transform: scaleY(0.1);
+  }
+}
+
+.animate-assistant-blink {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: assistantBlink 5.5s ease-in-out infinite;
+}
+
+.group:hover .animate-assistant-blink,
+.group:focus-within .animate-assistant-blink {
+  animation: assistantHoverBlink 0.36s ease-in-out 1;
+}
+
+.assistant-pupils-gaze {
+  transform: translateX(-1.35px);
+  transition: transform 280ms cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.group:hover .assistant-pupils-gaze,
+.group:focus-within .assistant-pupils-gaze {
+  transform: translateX(0);
+}

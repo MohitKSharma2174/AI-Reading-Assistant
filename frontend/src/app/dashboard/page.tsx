@@ -29,7 +29,7 @@ export default function LibraryPage() {
   // Protect Route: Redirect to /login if unauthenticated
   useEffect(() => {
     if (!authLoading && !isAuthenticated) {
-      router.push('/login');
+      router.replace('/login');
     }
   }, [isAuthenticated, authLoading, router]);
 
@@ -122,6 +122,17 @@ export default function LibraryPage() {
   const filteredItems = articles.filter((item) =>
     activeTab === 'all' ? true : (item.media_type || 'article') === activeTab
   );
+
+  if (authLoading || !isAuthenticated) {
+    return (
+      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center gap-3 font-sans transition-colors duration-300">
+        <RefreshCw className="w-7 h-7 text-accent animate-spin" />
+        <p className="text-muted text-xs font-bold uppercase tracking-widest">
+          Verifying session...
+        </p>
+      </div>
+    );
+  }
 
   return (
     <div className="flex h-screen bg-background text-foreground font-sans transition-colors duration-300 overflow-hidden">
