@@ -195,42 +195,42 @@ export default function TypographyToolbar({ onChange }: TypographyToolbarProps) 
         onClick={() => setIsOpen(!isOpen)}
         className={`w-full flex items-center justify-between px-3 py-2.5 rounded-xl border transition-all cursor-pointer ${
           isOpen
-            ? 'bg-foreground/10 border-foreground/20 text-foreground font-semibold shadow-xs'
-            : 'bg-foreground/5 hover:bg-foreground/10 border-foreground/10 text-foreground/70 hover:text-foreground text-xs font-semibold'
+            ? 'bg-nav-active-bg border-accent/30 text-nav-active-text font-semibold shadow-xs'
+            : 'bg-input-bg hover:bg-foreground/10 border-border text-body hover:text-foreground text-xs font-semibold'
         }`}
         title="Display & Typography Settings"
       >
         <div className="flex items-center gap-2">
-          <Sliders className="w-4 h-4 text-indigo-500" />
+          <Sliders className={`w-4 h-4 ${isOpen ? 'text-nav-active-text' : 'text-accent'}`} />
           <span className="text-xs">Adjust Display</span>
         </div>
         {isOpen ? (
-          <ChevronUp className="w-3.5 h-3.5 text-foreground/50 transition-transform" />
+          <ChevronUp className="w-3.5 h-3.5 text-nav-active-text transition-transform" />
         ) : (
-          <ChevronDown className="w-3.5 h-3.5 text-foreground/40 transition-transform" />
+          <ChevronDown className="w-3.5 h-3.5 text-muted transition-transform" />
         )}
       </button>
 
       {/* Collapsible Settings Popover Panel */}
       {isOpen && (
-        <div className="mt-2.5 w-full bg-foreground/[0.03] border border-foreground/10 rounded-2xl p-3 space-y-4 animate-fadeIn text-foreground font-sans">
+        <div className="mt-2.5 w-full bg-surface border border-border rounded-2xl p-3 space-y-4 animate-fadeIn text-foreground font-sans">
           
           {/* 1. Incremental Font Size (A- / A+) */}
           <div>
             <div className="flex items-center justify-between mb-1.5">
-              <span className="text-[10px] font-bold text-foreground/45 uppercase tracking-wider">
+              <span className="text-[10px] font-bold text-muted uppercase tracking-wider">
                 Font Size
               </span>
-              <span className="text-[10px] font-semibold text-foreground/40">
+              <span className="text-[10px] font-semibold text-muted">
                 {FONT_SIZE_STEPS[config.sizeIndex]?.label}
               </span>
             </div>
-            <div className="flex items-center gap-2 p-1.5 bg-foreground/[0.03] border border-foreground/10 rounded-xl">
+            <div className="flex items-center gap-2 p-1.5 bg-theme-track border border-theme-track-border rounded-xl">
               <button
                 type="button"
                 disabled={config.sizeIndex === 0}
                 onClick={() => handleSizeChange(config.sizeIndex - 1)}
-                className="flex-1 py-1.5 rounded-lg border border-foreground/10 bg-background hover:bg-foreground/5 disabled:opacity-30 disabled:pointer-events-none text-foreground font-bold text-xs flex items-center justify-center gap-1 transition-all cursor-pointer shadow-2xs"
+                className="flex-1 py-1.5 rounded-lg border border-theme-active-border bg-theme-active-bg hover:bg-foreground/5 disabled:opacity-30 disabled:pointer-events-none text-theme-active-text font-bold text-xs flex items-center justify-center gap-1 transition-all cursor-pointer shadow-2xs"
                 title="Decrease Font Size (A-)"
               >
                 <span className="text-xs font-extrabold">A</span>
@@ -244,10 +244,10 @@ export default function TypographyToolbar({ onChange }: TypographyToolbarProps) 
                     key={idx}
                     className={`w-1.5 rounded-full transition-all duration-200 ${
                       idx === config.sizeIndex
-                        ? 'h-4 bg-indigo-500'
+                        ? 'h-4 bg-accent'
                         : idx < config.sizeIndex
-                        ? 'h-2.5 bg-foreground/35'
-                        : 'h-1.5 bg-foreground/15'
+                        ? 'h-2.5 bg-muted'
+                        : 'h-1.5 bg-border'
                     }`}
                   />
                 ))}
@@ -257,7 +257,7 @@ export default function TypographyToolbar({ onChange }: TypographyToolbarProps) 
                 type="button"
                 disabled={config.sizeIndex === FONT_SIZE_STEPS.length - 1}
                 onClick={() => handleSizeChange(config.sizeIndex + 1)}
-                className="flex-1 py-1.5 rounded-lg border border-foreground/10 bg-background hover:bg-foreground/5 disabled:opacity-30 disabled:pointer-events-none text-foreground font-bold text-xs flex items-center justify-center gap-1 transition-all cursor-pointer shadow-2xs"
+                className="flex-1 py-1.5 rounded-lg border border-theme-active-border bg-theme-active-bg hover:bg-foreground/5 disabled:opacity-30 disabled:pointer-events-none text-theme-active-text font-bold text-xs flex items-center justify-center gap-1 transition-all cursor-pointer shadow-2xs"
                 title="Increase Font Size (A+)"
               >
                 <span className="text-sm font-extrabold">A</span>
@@ -268,10 +268,10 @@ export default function TypographyToolbar({ onChange }: TypographyToolbarProps) 
 
           {/* 2. Line Spacing (Compact, Comfort, Loose) */}
           <div>
-            <span className="text-[10px] font-bold text-foreground/45 uppercase tracking-wider block mb-1.5">
+            <span className="text-[10px] font-bold text-muted uppercase tracking-wider block mb-1.5">
               Line Spacing
             </span>
-            <div className="grid grid-cols-3 gap-1 p-1 bg-foreground/[0.03] border border-foreground/10 rounded-xl">
+            <div className="grid grid-cols-3 gap-1 p-1 bg-theme-track border border-theme-track-border rounded-xl">
               {(['compact', 'comfort', 'loose'] as const).map((opt) => (
                 <button
                   key={opt}
@@ -279,8 +279,8 @@ export default function TypographyToolbar({ onChange }: TypographyToolbarProps) 
                   onClick={() => handleLineHeightChange(opt)}
                   className={`py-1 text-[11px] font-semibold capitalize rounded-lg transition-all cursor-pointer ${
                     config.lineHeight === opt
-                      ? 'bg-background text-foreground shadow-2xs border border-foreground/10 font-bold'
-                      : 'text-foreground/50 hover:text-foreground hover:bg-foreground/5 border border-transparent'
+                      ? 'bg-theme-active-bg text-theme-active-text shadow-2xs border border-theme-active-border font-bold'
+                      : 'text-muted hover:text-foreground hover:bg-foreground/5 border border-transparent'
                   }`}
                 >
                   {opt}
@@ -291,10 +291,10 @@ export default function TypographyToolbar({ onChange }: TypographyToolbarProps) 
 
           {/* 3. Character Spacing (Default, Wide) */}
           <div>
-            <span className="text-[10px] font-bold text-foreground/45 uppercase tracking-wider block mb-1.5">
+            <span className="text-[10px] font-bold text-muted uppercase tracking-wider block mb-1.5">
               Character Spacing
             </span>
-            <div className="grid grid-cols-2 gap-1 p-1 bg-foreground/[0.03] border border-foreground/10 rounded-xl">
+            <div className="grid grid-cols-2 gap-1 p-1 bg-theme-track border border-theme-track-border rounded-xl">
               {(['default', 'wide'] as const).map((opt) => (
                 <button
                   key={opt}
@@ -302,8 +302,8 @@ export default function TypographyToolbar({ onChange }: TypographyToolbarProps) 
                   onClick={() => handleTrackingChange(opt)}
                   className={`py-1 text-[11px] font-semibold capitalize rounded-lg transition-all cursor-pointer ${
                     config.tracking === opt
-                      ? 'bg-background text-foreground shadow-2xs border border-foreground/10 font-bold'
-                      : 'text-foreground/50 hover:text-foreground hover:bg-foreground/5 border border-transparent'
+                      ? 'bg-theme-active-bg text-theme-active-text shadow-2xs border border-theme-active-border font-bold'
+                      : 'text-muted hover:text-foreground hover:bg-foreground/5 border border-transparent'
                   }`}
                 >
                   {opt}
@@ -314,17 +314,17 @@ export default function TypographyToolbar({ onChange }: TypographyToolbarProps) 
 
           {/* 4. Typeface (Clean Sans / Editorial Serif) */}
           <div>
-            <span className="text-[10px] font-bold text-foreground/45 uppercase tracking-wider block mb-1.5">
+            <span className="text-[10px] font-bold text-muted uppercase tracking-wider block mb-1.5">
               Typeface
             </span>
-            <div className="grid grid-cols-2 gap-1 p-1 bg-foreground/[0.03] border border-foreground/10 rounded-xl">
+            <div className="grid grid-cols-2 gap-1 p-1 bg-theme-track border border-theme-track-border rounded-xl">
               <button
                 type="button"
                 onClick={() => handleFontChange('font-sans')}
                 className={`py-1 text-[11px] font-sans rounded-lg transition-all cursor-pointer ${
                   config.font === 'font-sans'
-                    ? 'bg-background text-foreground shadow-2xs border border-foreground/10 font-bold'
-                    : 'text-foreground/50 hover:text-foreground hover:bg-foreground/5 border border-transparent'
+                    ? 'bg-theme-active-bg text-theme-active-text shadow-2xs border border-theme-active-border font-bold'
+                    : 'text-muted hover:text-foreground hover:bg-foreground/5 border border-transparent'
                 }`}
               >
                 Sans
@@ -334,8 +334,8 @@ export default function TypographyToolbar({ onChange }: TypographyToolbarProps) 
                 onClick={() => handleFontChange('font-serif')}
                 className={`py-1 text-[11px] font-serif rounded-lg transition-all cursor-pointer ${
                   config.font === 'font-serif'
-                    ? 'bg-background text-foreground shadow-2xs border border-foreground/10 font-bold'
-                    : 'text-foreground/50 hover:text-foreground hover:bg-foreground/5 border border-transparent'
+                    ? 'bg-theme-active-bg text-theme-active-text shadow-2xs border border-theme-active-border font-bold'
+                    : 'text-muted hover:text-foreground hover:bg-foreground/5 border border-transparent'
                 }`}
               >
                 Serif

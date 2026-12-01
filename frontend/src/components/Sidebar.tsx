@@ -26,18 +26,18 @@ export default function Sidebar({ onIngestClick, onSelectTag }: SidebarProps) {
   // and a Login button on the right (only if on '/').
   if (pathname === '/' || pathname === '/login') {
     return (
-      <header className="fixed top-0 left-0 right-0 z-40 bg-background/80 backdrop-blur-md border-b border-foreground/5 transition-colors duration-300">
+      <header className="fixed top-0 left-0 right-0 z-40 bg-background/80 backdrop-blur-md border-b border-border transition-colors duration-300">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           {/* AARC Logo on the left */}
           <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-200">
-              <BookOpen className="w-4 h-4 text-slate-100" />
+            <div className="w-8 h-8 rounded-xl bg-accent flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-200">
+              <BookOpen className="w-4 h-4 text-accent-foreground" />
             </div>
             <div className="flex flex-col">
               <span className="font-extrabold text-foreground text-sm tracking-tight leading-none">
                 AARC
               </span>
-              <span className="text-[8px] text-foreground/45 font-bold uppercase tracking-widest mt-0.5">
+              <span className="text-[8px] text-muted font-bold uppercase tracking-widest mt-0.5">
                 Editorial Reader
               </span>
             </div>
@@ -48,7 +48,7 @@ export default function Sidebar({ onIngestClick, onSelectTag }: SidebarProps) {
             {pathname === '/' && (
               <Link
                 href="/login"
-                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-foreground text-background hover:opacity-90 transition-opacity shadow-sm"
+                className="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-full text-xs font-semibold bg-accent text-accent-foreground hover:bg-accent-hover transition-opacity shadow-sm"
               >
                 Login
               </Link>
@@ -61,18 +61,18 @@ export default function Sidebar({ onIngestClick, onSelectTag }: SidebarProps) {
 
   // Main App Sidebar for dashboard, vocabulary, and authenticated views
   return (
-    <aside className="w-64 bg-foreground/[0.02] border-r border-foreground/5 flex flex-col h-full shrink-0 select-none">
+    <aside className="w-64 bg-sidebar border-r border-border flex flex-col h-full shrink-0 select-none">
       {/* Header Title */}
-      <div className="p-6 border-b border-foreground/5">
+      <div className="p-6 border-b border-border">
         <Link href="/dashboard" className="flex items-center gap-2.5 group">
-          <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-200">
-            <BookOpen className="w-4.5 h-4.5 text-slate-100" />
+          <div className="w-9 h-9 rounded-xl bg-accent flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-200">
+            <BookOpen className="w-4.5 h-4.5 text-accent-foreground" />
           </div>
           <div className="flex flex-col">
             <span className="font-extrabold text-foreground text-base tracking-tight leading-none">
               AARC
             </span>
-            <span className="text-[9px] text-foreground/45 font-bold uppercase tracking-widest mt-0.5">
+            <span className="text-[9px] text-muted font-bold uppercase tracking-widest mt-0.5">
               Reading Companion
             </span>
           </div>
@@ -86,7 +86,7 @@ export default function Sidebar({ onIngestClick, onSelectTag }: SidebarProps) {
           <button
             type="button"
             onClick={() => openCommandPalette()}
-            className="flex items-center gap-2 w-full px-3 py-2 text-sm text-foreground/60 bg-foreground/5 hover:bg-foreground/10 rounded-md transition-colors cursor-pointer"
+            className="flex items-center gap-2 w-full px-3 py-2 text-sm text-body bg-input-bg hover:bg-foreground/10 hover:text-foreground rounded-md transition-colors cursor-pointer"
           >
             <Search className="w-4 h-4" />
             <span>Search...</span>
@@ -95,29 +95,29 @@ export default function Sidebar({ onIngestClick, onSelectTag }: SidebarProps) {
         </div>
 
         <div className="space-y-1.5">
-          <span className="text-[10px] font-bold text-foreground/40 uppercase tracking-widest px-3 block mb-2">
+          <span className="text-[10px] font-bold text-muted uppercase tracking-widest px-3 block mb-2">
             Discover
           </span>
           <Link 
             href="/dashboard"
             className={`flex items-center gap-3 px-3 py-2 font-semibold rounded-xl text-sm transition-colors cursor-pointer ${
               pathname === '/dashboard'
-                ? 'bg-indigo-600/10 text-indigo-400 font-bold'
-                : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'
+                ? 'bg-nav-active-bg text-nav-active-text font-bold'
+                : 'text-body hover:text-foreground hover:bg-foreground/5'
             }`}
           >
-            <Library className="w-4 h-4 text-indigo-500" />
+            <Library className={`w-4 h-4 ${pathname === '/dashboard' ? 'text-nav-active-text' : 'text-accent'}`} />
             <span>Library</span>
           </Link>
           <Link 
             href="/vocabulary"
             className={`flex items-center gap-3 px-3 py-2 font-semibold rounded-xl text-sm transition-colors cursor-pointer ${
               pathname === '/vocabulary'
-                ? 'bg-indigo-600/10 text-indigo-400 font-bold'
-                : 'text-foreground/60 hover:text-foreground hover:bg-foreground/5'
+                ? 'bg-nav-active-bg text-nav-active-text font-bold'
+                : 'text-body hover:text-foreground hover:bg-foreground/5'
             }`}
           >
-            <BookText className="w-4 h-4 text-indigo-500" />
+            <BookText className={`w-4 h-4 ${pathname === '/vocabulary' ? 'text-nav-active-text' : 'text-accent'}`} />
             <span>Vocabulary</span>
           </Link>
           <button
@@ -129,15 +129,15 @@ export default function Sidebar({ onIngestClick, onSelectTag }: SidebarProps) {
                 window.location.href = '/dashboard';
               }
             }}
-            className="w-full flex items-center gap-3 px-3 py-2 text-foreground/60 hover:text-foreground hover:bg-foreground/5 font-semibold rounded-xl text-sm transition-colors text-left cursor-pointer"
+            className="w-full flex items-center gap-3 px-3 py-2 text-body hover:text-foreground hover:bg-foreground/5 font-semibold rounded-xl text-sm transition-colors text-left cursor-pointer"
           >
-            <Plus className="w-4 h-4 text-indigo-500" />
+            <Plus className="w-4 h-4 text-accent" />
             <span>Ingest Link</span>
           </button>
         </div>
 
         <div className="space-y-1.5">
-          <span className="text-[10px] font-bold text-foreground/40 uppercase tracking-widest px-3 block mb-2">
+          <span className="text-[10px] font-bold text-muted uppercase tracking-widest px-3 block mb-2">
             Saved Archives
           </span>
           <button 
@@ -149,32 +149,32 @@ export default function Sidebar({ onIngestClick, onSelectTag }: SidebarProps) {
                 window.location.href = '/dashboard';
               }
             }}
-            className="w-full flex items-center gap-3 px-3 py-2 text-foreground/60 hover:text-foreground hover:bg-foreground/5 font-semibold rounded-xl text-sm transition-colors text-left cursor-pointer"
+            className="w-full flex items-center gap-3 px-3 py-2 text-body hover:text-foreground hover:bg-foreground/5 font-semibold rounded-xl text-sm transition-colors text-left cursor-pointer"
           >
-            <BookMarked className="w-4 h-4 text-indigo-500" />
+            <BookMarked className="w-4 h-4 text-accent" />
             <span>All Articles</span>
           </button>
         </div>
       </div>
 
       {/* Bottom Theme Selector Dock */}
-      <div className="p-3 border-t border-foreground/5 bg-foreground/[0.015]">
+      <div className="p-3 border-t border-border bg-sidebar">
         <div className="flex items-center justify-between px-1 mb-1.5">
-          <span className="text-[10px] font-bold text-foreground/45 uppercase tracking-widest">
+          <span className="text-[10px] font-bold text-muted uppercase tracking-widest">
             Theme
           </span>
-          <span className="text-[10px] font-semibold text-foreground/40 capitalize">
+          <span className="text-[10px] font-semibold text-muted capitalize">
             {theme}
           </span>
         </div>
-        <div className="grid grid-cols-3 gap-1 p-1 bg-foreground/[0.03] border border-foreground/10 rounded-xl">
+        <div className="grid grid-cols-3 gap-1 p-1 bg-theme-track border border-theme-track-border rounded-xl">
           <button
             type="button"
             onClick={() => setTheme('light')}
             className={`py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer ${
               theme === 'light'
-                ? 'bg-background text-foreground shadow-2xs font-bold border border-foreground/15'
-                : 'text-foreground/50 hover:text-foreground hover:bg-foreground/5 border border-transparent'
+                ? 'bg-theme-active-bg text-theme-active-text shadow-2xs font-bold border border-theme-active-border'
+                : 'text-muted hover:text-foreground hover:bg-foreground/5 border border-transparent'
             }`}
             title="Light theme"
           >
@@ -186,8 +186,8 @@ export default function Sidebar({ onIngestClick, onSelectTag }: SidebarProps) {
             onClick={() => setTheme('sepia')}
             className={`py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer ${
               theme === 'sepia'
-                ? 'bg-[#F5EFE6] text-[#3B2F2F] shadow-2xs font-bold border border-[#3B2F2F]/20'
-                : 'text-foreground/50 hover:text-foreground hover:bg-foreground/5 border border-transparent'
+                ? 'bg-theme-active-bg text-theme-active-text shadow-2xs font-bold border border-theme-active-border'
+                : 'text-muted hover:text-foreground hover:bg-foreground/5 border border-transparent'
             }`}
             title="Sepia theme"
           >
@@ -199,8 +199,8 @@ export default function Sidebar({ onIngestClick, onSelectTag }: SidebarProps) {
             onClick={() => setTheme('dark')}
             className={`py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer ${
               theme === 'dark'
-                ? 'bg-slate-900 text-slate-100 shadow-2xs font-bold border border-slate-700'
-                : 'text-foreground/50 hover:text-foreground hover:bg-foreground/5 border border-transparent'
+                ? 'bg-theme-active-bg text-theme-active-text shadow-2xs font-bold border border-theme-active-border'
+                : 'text-muted hover:text-foreground hover:bg-foreground/5 border border-transparent'
             }`}
             title="Dark theme"
           >
@@ -211,16 +211,16 @@ export default function Sidebar({ onIngestClick, onSelectTag }: SidebarProps) {
       </div>
 
       {/* Bottom User Profile & Logout Section */}
-      <div className="p-4 border-t border-foreground/5 bg-foreground/[0.01] flex items-center justify-between gap-2">
+      <div className="p-4 border-t border-border bg-sidebar flex items-center justify-between gap-2">
         <div className="flex items-center gap-2.5 min-w-0">
-          <div className="w-8 h-8 rounded-full bg-indigo-600/10 flex items-center justify-center border border-indigo-500/20 text-indigo-400 font-bold shrink-0">
+          <div className="w-8 h-8 rounded-full bg-nav-active-bg flex items-center justify-center border border-accent/25 text-nav-active-text font-bold shrink-0">
             <UserIcon className="w-4 h-4" />
           </div>
           <div className="flex flex-col min-w-0">
             <span className="font-bold text-xs text-foreground truncate">
               {user ? user.email.split('@')[0] : 'System Reader'}
             </span>
-            <span className="text-[9px] text-foreground/45 truncate">
+            <span className="text-[9px] text-muted truncate">
               {user ? user.email : 'Online'}
             </span>
           </div>
@@ -228,7 +228,7 @@ export default function Sidebar({ onIngestClick, onSelectTag }: SidebarProps) {
         <button
           type="button"
           onClick={logout}
-          className="p-1.5 hover:bg-red-500/10 text-foreground/40 hover:text-red-400 rounded-lg transition-colors cursor-pointer"
+          className="p-1.5 hover:bg-danger-bg text-muted hover:text-danger-text rounded-lg transition-colors cursor-pointer"
           title="Log Out"
         >
           <LogOut className="w-4 h-4" />

@@ -213,21 +213,21 @@ export default function AudioPlayer({
   return (
     <div
       ref={menuRef}
-      className={`sticky top-6 z-40 flex w-fit ml-auto mb-6 items-center gap-2.5 px-3.5 py-1.5 rounded-full shadow-md border backdrop-blur-md transition-colors duration-300 bg-background/90 border-foreground/10 text-foreground text-sm ${className}`.trim()}
+      className={`sticky top-6 z-40 flex w-fit ml-auto mb-6 items-center gap-2.5 px-3.5 py-1.5 rounded-full shadow-md border backdrop-blur-md transition-colors duration-300 bg-surface/95 border-border text-foreground text-sm ${className}`.trim()}
       role="region"
       aria-label="Read Aloud Audio Player"
     >
       {/* Audio Icon & Indicator */}
-      <div className="flex items-center gap-1.5 text-foreground/70 select-none">
+      <div className="flex items-center gap-1.5 text-body select-none">
         <Volume2
-          className={`w-4 h-4 transition-colors ${isPlaying ? 'text-indigo-500 animate-pulse' : 'text-foreground/40'}`}
+          className={`w-4 h-4 transition-colors ${isPlaying ? 'text-accent animate-pulse' : 'text-muted'}`}
         />
         <span className="text-xs font-semibold tracking-wide hidden sm:inline">
           Read Aloud
         </span>
       </div>
 
-      <div className="h-4 w-px bg-foreground/10" aria-hidden="true" />
+      <div className="h-4 w-px bg-border" aria-hidden="true" />
 
       {/* Play / Pause Button */}
       <button
@@ -248,13 +248,13 @@ export default function AudioPlayer({
           onClick={handleRestart}
           aria-label="Restart from beginning"
           title="Restart from beginning"
-          className="p-1.5 rounded-full hover:bg-foreground/5 transition-colors cursor-pointer flex items-center justify-center text-foreground/60 hover:text-foreground"
+          className="p-1.5 rounded-full hover:bg-foreground/5 transition-colors cursor-pointer flex items-center justify-center text-body hover:text-foreground"
         >
           <RotateCcw className="w-3.5 h-3.5" />
         </button>
       )}
 
-      <div className="h-4 w-px bg-foreground/10" aria-hidden="true" />
+      <div className="h-4 w-px bg-border" aria-hidden="true" />
 
       {/* Speed Selector Trigger Button & Dropdown */}
       <div className="relative">
@@ -264,21 +264,21 @@ export default function AudioPlayer({
           aria-label={`Current playback speed: ${playbackRate}x. Click to change speed.`}
           aria-expanded={isMenuOpen}
           title="Select reading speed"
-          className="px-2.5 py-1 rounded-full hover:bg-foreground/5 active:bg-foreground/10 transition-colors flex items-center gap-1 text-xs font-bold select-none cursor-pointer tabular-nums border border-foreground/10 bg-foreground/[0.03]"
+          className="px-2.5 py-1 rounded-full hover:bg-foreground/5 active:bg-foreground/10 transition-colors flex items-center gap-1 text-xs font-bold select-none cursor-pointer tabular-nums border border-border bg-input-bg"
         >
-          <FastForward className="w-3 h-3 text-indigo-500" />
+          <FastForward className="w-3 h-3 text-accent" />
           <span>{playbackRate}x</span>
-          <ChevronDown className={`w-3 h-3 text-foreground/50 transition-transform duration-200 ${isMenuOpen ? 'rotate-180' : ''}`} />
+          <ChevronDown className={`w-3 h-3 text-muted transition-transform duration-200 ${isMenuOpen ? 'rotate-180' : ''}`} />
         </button>
 
         {/* Floating Speed Dropdown Menu */}
         {isMenuOpen && (
           <div
-            className="absolute right-0 mt-2 w-32 py-1.5 rounded-xl bg-background border border-foreground/10 shadow-xl backdrop-blur-lg z-50 animate-fadeIn"
+            className="absolute right-0 mt-2 w-32 py-1.5 rounded-xl bg-surface border border-border shadow-xl backdrop-blur-lg z-50 animate-fadeIn"
             role="menu"
             aria-orientation="vertical"
           >
-            <div className="px-3 py-1 text-[10px] font-semibold tracking-wider text-foreground/40 uppercase">
+            <div className="px-3 py-1 text-[10px] font-semibold tracking-wider text-muted uppercase">
               Reading Speed
             </div>
             {SPEED_OPTIONS.map((rate) => {
@@ -291,12 +291,12 @@ export default function AudioPlayer({
                   role="menuitem"
                   className={`w-full px-3 py-1.5 text-xs font-medium flex items-center justify-between transition-colors ${
                     isSelected
-                      ? 'bg-indigo-500/10 text-indigo-600 dark:text-indigo-400 font-semibold'
-                      : 'text-foreground/80 hover:bg-foreground/5 hover:text-foreground'
+                      ? 'bg-nav-active-bg text-nav-active-text font-semibold'
+                      : 'text-body hover:bg-foreground/5 hover:text-foreground'
                   }`}
                 >
                   <span>{rate}x</span>
-                  {isSelected && <Check className="w-3.5 h-3.5 text-indigo-500" />}
+                  {isSelected && <Check className="w-3.5 h-3.5 text-nav-active-text" />}
                 </button>
               );
             })}

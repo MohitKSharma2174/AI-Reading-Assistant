@@ -56,8 +56,8 @@ export default function UrlInputBar({ onIngestSuccess }: UrlInputBarProps) {
 
   return (
     <div className="flex flex-col w-full">
-      <form onSubmit={handleSubmit} className="relative flex items-center w-full border-b border-slate-700/30 hover:border-slate-500/50 focus-within:border-indigo-500 transition-colors duration-200">
-        <div className="absolute left-0 text-slate-500">
+      <form onSubmit={handleSubmit} className="relative flex items-center w-full border-b border-border hover:border-muted focus-within:border-accent transition-colors duration-200">
+        <div className="absolute left-0 text-muted">
           <Link className="w-4 h-4" />
         </div>
         <input
@@ -66,12 +66,12 @@ export default function UrlInputBar({ onIngestSuccess }: UrlInputBarProps) {
           onChange={(e) => setUrl(e.target.value)}
           disabled={status === 'loading'}
           placeholder="Ingest URL (Web URL or YouTube)..."
-          className="w-full pl-7 pr-24 py-2.5 bg-transparent text-slate-100 placeholder-slate-500 focus:outline-none text-sm disabled:opacity-50"
+          className="w-full pl-7 pr-24 py-2.5 bg-transparent text-foreground placeholder-muted focus:outline-none text-sm disabled:opacity-50"
         />
         <button
           type="submit"
           disabled={status === 'loading' || !url.trim()}
-          className="absolute right-0 px-3.5 py-1 text-slate-400 hover:text-indigo-400 font-bold rounded-lg text-xs flex items-center gap-1 transition-colors duration-200 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+          className="absolute right-0 px-3.5 py-1 text-body hover:text-accent font-bold rounded-lg text-xs flex items-center gap-1 transition-colors duration-200 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
         >
           {status === 'loading' ? (
             <>
@@ -80,7 +80,7 @@ export default function UrlInputBar({ onIngestSuccess }: UrlInputBarProps) {
             </>
           ) : status === 'success' ? (
             <>
-              <Check className="w-3.5 h-3.5 text-emerald-400" />
+              <Check className="w-3.5 h-3.5 text-success-text" />
               Success
             </>
           ) : (
@@ -93,22 +93,22 @@ export default function UrlInputBar({ onIngestSuccess }: UrlInputBarProps) {
       </form>
 
       {status === 'error' && (
-        <div className="mt-2 mx-1 flex items-start gap-2 px-3 py-2 bg-red-950/20 border border-red-900/30 rounded-xl text-red-300 text-xs animate-fadeIn">
-          <AlertCircle className="w-4 h-4 shrink-0 text-red-400 mt-0.5" />
+        <div className="mt-2 mx-1 flex items-start gap-2 px-3 py-2 bg-danger-bg border border-danger-border rounded-xl text-danger-text text-xs animate-fadeIn">
+          <AlertCircle className="w-4 h-4 shrink-0 text-danger-text mt-0.5" />
           <span>{errorMessage}</span>
         </div>
       )}
 
       {status === 'success' && (
-        <div className="mt-2 mx-1 flex items-center gap-2 px-3 py-2 bg-emerald-950/20 border border-emerald-900/30 rounded-xl text-emerald-300 text-xs animate-fadeIn">
-          <Check className="w-4 h-4 shrink-0 text-emerald-400" />
+        <div className="mt-2 mx-1 flex items-center gap-2 px-3 py-2 bg-success-bg border border-success-border rounded-xl text-success-text text-xs animate-fadeIn">
+          <Check className="w-4 h-4 shrink-0 text-success-text" />
           <span>Saved! AI summary processing in background.</span>
         </div>
       )}
 
       {status === 'duplicate' && (
-        <div className="mt-2 mx-1 flex items-start gap-2 px-3 py-2 bg-amber-950/20 border border-amber-800/30 rounded-xl text-amber-300 text-xs animate-fadeIn">
-          <AlertCircle className="w-4 h-4 shrink-0 text-amber-400 mt-0.5" />
+        <div className="mt-2 mx-1 flex items-start gap-2 px-3 py-2 bg-warning-bg border border-warning-border rounded-xl text-warning-text text-xs animate-fadeIn">
+          <AlertCircle className="w-4 h-4 shrink-0 text-warning-text mt-0.5" />
           <span>
             Already in your library{resultTitle ? `: "${resultTitle.slice(0, 50)}${resultTitle.length > 50 ? '…' : ''}"` : '.'}
           </span>

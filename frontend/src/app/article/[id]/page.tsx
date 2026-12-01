@@ -437,7 +437,7 @@ export default function ReaderPage() {
             let colorClass = 'bg-yellow-400/30 text-foreground border-b border-yellow-500/80';
             if (match.color === 'pink') colorClass = 'bg-pink-400/30 text-foreground border-b border-pink-500/80';
             if (match.color === 'green') colorClass = 'bg-emerald-400/30 text-foreground border-b border-emerald-500/80';
-            if (match.color === 'blue') colorClass = 'bg-sky-400/30 text-foreground border-b border-sky-500/80';
+            if (match.color === 'blue') colorClass = 'bg-accent/25 text-foreground border-b border-accent/80';
 
             return (
               <mark
@@ -454,8 +454,8 @@ export default function ReaderPage() {
               >
                 {part}
                 {match.note && (
-                  <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2.5 hidden group-hover:block w-64 p-3.5 bg-slate-900 border border-slate-800 text-slate-200 text-xs rounded-xl shadow-2xl z-30 font-sans pointer-events-none leading-relaxed">
-                    <span className="font-bold text-[9px] text-indigo-400 block uppercase tracking-wider mb-1">
+                  <span className="absolute bottom-full left-1/2 -translate-x-1/2 mb-2.5 hidden group-hover:block w-64 p-3.5 bg-surface border border-border text-foreground text-xs rounded-xl shadow-2xl z-30 font-sans pointer-events-none leading-relaxed">
+                    <span className="font-bold text-[9px] text-accent block uppercase tracking-wider mb-1">
                       Annotation Note
                     </span>
                     {match.note}
@@ -475,8 +475,8 @@ export default function ReaderPage() {
   if (!isInvalidId && loading) {
     return (
       <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center gap-3 font-sans transition-colors duration-300">
-        <RefreshCw className="w-8 h-8 text-indigo-500 animate-spin" />
-        <p className="text-foreground/45 text-xs font-bold uppercase tracking-widest">Loading article view...</p>
+        <RefreshCw className="w-8 h-8 text-accent animate-spin" />
+        <p className="text-muted text-xs font-bold uppercase tracking-widest">Loading article view...</p>
       </div>
     );
   }
@@ -484,13 +484,13 @@ export default function ReaderPage() {
   if (effectiveError || !article) {
     return (
       <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-6 font-sans transition-colors duration-300">
-        <div className="max-w-md w-full text-center bg-foreground/5 border border-foreground/10 rounded-2xl p-8 shadow-md">
-          <AlertCircle className="w-12 h-12 text-red-500 mx-auto mb-4" />
+        <div className="max-w-md w-full text-center bg-surface border border-border rounded-2xl p-8 shadow-md">
+          <AlertCircle className="w-12 h-12 text-danger-text mx-auto mb-4" />
           <h3 className="text-lg font-bold text-foreground">Reader loading failed</h3>
-          <p className="text-foreground/60 text-sm mt-2 mb-6">{effectiveError || 'Article not found.'}</p>
+          <p className="text-body text-sm mt-2 mb-6">{effectiveError || 'Article not found.'}</p>
           <Link
             href="/dashboard"
-            className="inline-flex items-center gap-2 px-5 py-2.5 bg-indigo-600 hover:bg-indigo-500 text-slate-100 font-semibold rounded-full text-sm transition-colors duration-200 shadow-md"
+            className="inline-flex items-center gap-2 px-5 py-2.5 bg-accent hover:bg-accent-hover text-accent-foreground font-semibold rounded-full text-sm transition-colors duration-200 shadow-md"
           >
             <ArrowLeft className="w-4 h-4" />
             Back to Library
@@ -505,25 +505,25 @@ export default function ReaderPage() {
       
       {/* 1. LEFT SIDEBAR (Navigation) */}
       <aside 
-        className={`transition-all duration-300 ${isLeftExpanded ? 'w-64' : 'w-16'} bg-foreground/[0.02] border-r border-foreground/5 flex flex-col h-full shrink-0 select-none overflow-hidden`}
+        className={`transition-all duration-300 ${isLeftExpanded ? 'w-64' : 'w-16'} bg-sidebar border-r border-border flex flex-col h-full shrink-0 select-none overflow-hidden`}
       >
         {/* Header Title */}
-        <div className={`p-4 border-b border-foreground/5 flex items-center ${isLeftExpanded ? 'justify-between' : 'justify-center'}`}>
+        <div className={`p-4 border-b border-border flex items-center ${isLeftExpanded ? 'justify-between' : 'justify-center'}`}>
           <Link 
             href="/" 
             onClick={(e) => { if (!isLeftExpanded) { e.preventDefault(); setIsLeftExpanded(true); } }}
             className={`flex items-center gap-2.5 group ${!isLeftExpanded ? 'justify-center' : ''}`} 
             title="AARC Reading Companion"
           >
-            <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-indigo-600 to-violet-500 flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-200 shrink-0">
-              <BookOpen className="w-4.5 h-4.5 text-slate-100" />
+            <div className="w-9 h-9 rounded-xl bg-accent flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-200 shrink-0">
+              <BookOpen className="w-4.5 h-4.5 text-accent-foreground" />
             </div>
             {isLeftExpanded && (
               <div className="flex flex-col whitespace-nowrap overflow-hidden">
                 <span className="font-extrabold text-foreground text-base tracking-tight leading-none">
                   AARC
                 </span>
-                <span className="text-[9px] text-foreground/45 font-bold uppercase tracking-widest mt-0.5">
+                <span className="text-[9px] text-muted font-bold uppercase tracking-widest mt-0.5">
                   Reading Companion
                 </span>
               </div>
@@ -533,7 +533,7 @@ export default function ReaderPage() {
             <button
               type="button"
               onClick={() => setIsLeftExpanded(false)}
-              className="p-1.5 hover:bg-foreground/5 text-foreground/40 hover:text-foreground rounded-lg transition-colors cursor-pointer"
+              className="p-1.5 hover:bg-foreground/5 text-muted hover:text-foreground rounded-lg transition-colors cursor-pointer"
               title="Collapse Sidebar"
               aria-label="Collapse Sidebar"
             >
@@ -550,7 +550,7 @@ export default function ReaderPage() {
               <button
                 type="button"
                 onClick={() => openCommandPalette()}
-                className="flex items-center gap-2 w-full px-3 py-2 text-sm text-foreground/60 bg-foreground/5 hover:bg-foreground/10 rounded-md transition-colors cursor-pointer"
+                className="flex items-center gap-2 w-full px-3 py-2 text-sm text-body bg-input-bg hover:bg-foreground/10 hover:text-foreground rounded-md transition-colors cursor-pointer"
               >
                 <Search className="w-4 h-4" />
                 <span>Search...</span>
@@ -564,16 +564,16 @@ export default function ReaderPage() {
                   openCommandPalette();
                 }}
                 title="Search... (Ctrl K)"
-                className="flex items-center justify-center w-full py-2 text-foreground/60 hover:text-foreground hover:bg-foreground/5 rounded-md transition-colors cursor-pointer"
+                className="flex items-center justify-center w-full py-2 text-body hover:text-foreground hover:bg-foreground/5 rounded-md transition-colors cursor-pointer"
               >
-                <Search className="w-4 h-4 text-indigo-500 shrink-0" />
+                <Search className="w-4 h-4 text-accent shrink-0" />
               </button>
             )}
           </div>
 
           <div className="space-y-1.5">
             {isLeftExpanded && (
-              <span className="text-[10px] font-bold text-foreground/40 uppercase tracking-widest px-3 block mb-2 whitespace-nowrap">
+              <span className="text-[10px] font-bold text-muted uppercase tracking-widest px-3 block mb-2 whitespace-nowrap">
                 Discover
               </span>
             )}
@@ -581,18 +581,18 @@ export default function ReaderPage() {
               href="/dashboard"
               title="Library"
               onClick={(e) => { if (!isLeftExpanded) { e.preventDefault(); setIsLeftExpanded(true); } }}
-              className={`flex items-center ${isLeftExpanded ? 'gap-3 px-3' : 'justify-center px-0'} py-2 text-foreground/60 hover:text-foreground hover:bg-foreground/5 font-semibold rounded-xl text-sm transition-colors cursor-pointer`}
+              className={`flex items-center ${isLeftExpanded ? 'gap-3 px-3' : 'justify-center px-0'} py-2 text-body hover:text-foreground hover:bg-foreground/5 font-semibold rounded-xl text-sm transition-colors cursor-pointer`}
             >
-              <Library className="w-4 h-4 text-indigo-500 shrink-0" />
+              <Library className="w-4 h-4 text-accent shrink-0" />
               {isLeftExpanded && <span className="whitespace-nowrap">Library</span>}
             </Link>
             <Link 
               href="/vocabulary"
               title="Vocabulary"
               onClick={(e) => { if (!isLeftExpanded) { e.preventDefault(); setIsLeftExpanded(true); } }}
-              className={`flex items-center ${isLeftExpanded ? 'gap-3 px-3' : 'justify-center px-0'} py-2 text-foreground/60 hover:text-foreground hover:bg-foreground/5 font-semibold rounded-xl text-sm transition-colors cursor-pointer`}
+              className={`flex items-center ${isLeftExpanded ? 'gap-3 px-3' : 'justify-center px-0'} py-2 text-body hover:text-foreground hover:bg-foreground/5 font-semibold rounded-xl text-sm transition-colors cursor-pointer`}
             >
-              <BookText className="w-4 h-4 text-indigo-500 shrink-0" />
+              <BookText className="w-4 h-4 text-accent shrink-0" />
               {isLeftExpanded && <span className="whitespace-nowrap">Vocabulary</span>}
             </Link>
             <button
@@ -605,16 +605,16 @@ export default function ReaderPage() {
                 }
               }}
               title="Ingest Link"
-              className={`w-full flex items-center ${isLeftExpanded ? 'gap-3 px-3' : 'justify-center px-0'} py-2 text-foreground/60 hover:text-foreground hover:bg-foreground/5 font-semibold rounded-xl text-sm transition-colors text-left cursor-pointer`}
+              className={`w-full flex items-center ${isLeftExpanded ? 'gap-3 px-3' : 'justify-center px-0'} py-2 text-body hover:text-foreground hover:bg-foreground/5 font-semibold rounded-xl text-sm transition-colors text-left cursor-pointer`}
             >
-              <Plus className="w-4 h-4 text-indigo-500 shrink-0" />
+              <Plus className="w-4 h-4 text-accent shrink-0" />
               {isLeftExpanded && <span className="whitespace-nowrap">Ingest Link</span>}
             </button>
           </div>
 
           <div className="space-y-1.5">
             {isLeftExpanded && (
-              <span className="text-[10px] font-bold text-foreground/40 uppercase tracking-widest px-3 block mb-2 whitespace-nowrap">
+              <span className="text-[10px] font-bold text-muted uppercase tracking-widest px-3 block mb-2 whitespace-nowrap">
                 Saved Archives
               </span>
             )}
@@ -622,17 +622,17 @@ export default function ReaderPage() {
               href="/dashboard"
               title="All Articles"
               onClick={(e) => { if (!isLeftExpanded) { e.preventDefault(); setIsLeftExpanded(true); } }}
-              className={`flex items-center ${isLeftExpanded ? 'gap-3 px-3' : 'justify-center px-0'} py-2 text-foreground/60 hover:text-foreground hover:bg-foreground/5 font-semibold rounded-xl text-sm transition-colors cursor-pointer`}
+              className={`flex items-center ${isLeftExpanded ? 'gap-3 px-3' : 'justify-center px-0'} py-2 text-body hover:text-foreground hover:bg-foreground/5 font-semibold rounded-xl text-sm transition-colors cursor-pointer`}
             >
-              <BookMarked className="w-4 h-4 text-indigo-500 shrink-0" />
+              <BookMarked className="w-4 h-4 text-accent shrink-0" />
               {isLeftExpanded && <span className="whitespace-nowrap">All Articles</span>}
             </Link>
           </div>
 
           {/* Settings Toolbar Popover (Typography settings is embedded in Left Navigation bar) */}
           {isLeftExpanded && (
-            <div className="space-y-1.5 pt-4 border-t border-foreground/5">
-              <span className="text-[10px] font-bold text-foreground/40 uppercase tracking-widest px-3 block mb-2 whitespace-nowrap">
+            <div className="space-y-1.5 pt-4 border-t border-border">
+              <span className="text-[10px] font-bold text-muted uppercase tracking-widest px-3 block mb-2 whitespace-nowrap">
                 Display Adjuster
               </span>
               <div className="px-2">
@@ -644,23 +644,23 @@ export default function ReaderPage() {
 
         {/* Bottom Theme Selector Dock */}
         {isLeftExpanded ? (
-          <div className="p-3 border-t border-foreground/5 bg-foreground/[0.015]">
+          <div className="p-3 border-t border-border bg-sidebar">
             <div className="flex items-center justify-between px-1 mb-1.5">
-              <span className="text-[10px] font-bold text-foreground/45 uppercase tracking-widest">
+              <span className="text-[10px] font-bold text-muted uppercase tracking-widest">
                 Theme
               </span>
-              <span className="text-[10px] font-semibold text-foreground/40 capitalize">
+              <span className="text-[10px] font-semibold text-muted capitalize">
                 {theme}
               </span>
             </div>
-            <div className="grid grid-cols-3 gap-1 p-1 bg-foreground/[0.03] border border-foreground/10 rounded-xl">
+            <div className="grid grid-cols-3 gap-1 p-1 bg-theme-track border border-theme-track-border rounded-xl">
               <button
                 type="button"
                 onClick={() => setTheme('light')}
                 className={`py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer ${
                   theme === 'light'
-                    ? 'bg-background text-foreground shadow-2xs font-bold border border-foreground/15'
-                    : 'text-foreground/50 hover:text-foreground hover:bg-foreground/5 border border-transparent'
+                    ? 'bg-theme-active-bg text-theme-active-text shadow-2xs font-bold border border-theme-active-border'
+                    : 'text-muted hover:text-foreground hover:bg-foreground/5 border border-transparent'
                 }`}
                 title="Light theme"
               >
@@ -672,8 +672,8 @@ export default function ReaderPage() {
                 onClick={() => setTheme('sepia')}
                 className={`py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer ${
                   theme === 'sepia'
-                    ? 'bg-[#F5EFE6] text-[#3B2F2F] shadow-2xs font-bold border border-[#3B2F2F]/20'
-                    : 'text-foreground/50 hover:text-foreground hover:bg-foreground/5 border border-transparent'
+                    ? 'bg-theme-active-bg text-theme-active-text shadow-2xs font-bold border border-theme-active-border'
+                    : 'text-muted hover:text-foreground hover:bg-foreground/5 border border-transparent'
                 }`}
                 title="Sepia theme"
               >
@@ -685,8 +685,8 @@ export default function ReaderPage() {
                 onClick={() => setTheme('dark')}
                 className={`py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer ${
                   theme === 'dark'
-                    ? 'bg-slate-900 text-slate-100 shadow-2xs font-bold border border-slate-700'
-                    : 'text-foreground/50 hover:text-foreground hover:bg-foreground/5 border border-transparent'
+                    ? 'bg-theme-active-bg text-theme-active-text shadow-2xs font-bold border border-theme-active-border'
+                    : 'text-muted hover:text-foreground hover:bg-foreground/5 border border-transparent'
                 }`}
                 title="Dark theme"
               >
@@ -696,11 +696,11 @@ export default function ReaderPage() {
             </div>
           </div>
         ) : (
-          <div className="p-2 border-t border-foreground/5 flex justify-center">
+          <div className="p-2 border-t border-border flex justify-center">
             <button
               type="button"
               onClick={() => setTheme(theme === 'dark' ? 'light' : theme === 'light' ? 'sepia' : 'dark')}
-              className="p-2 text-foreground/50 hover:text-foreground hover:bg-foreground/5 rounded-xl transition-colors cursor-pointer"
+              className="p-2 text-muted hover:text-foreground hover:bg-foreground/5 rounded-xl transition-colors cursor-pointer"
               title={`Current: ${theme}. Click to switch theme.`}
             >
               {theme === 'dark' ? <Moon className="w-4 h-4" /> : theme === 'sepia' ? <Eye className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
@@ -709,9 +709,9 @@ export default function ReaderPage() {
         )}
 
         {/* Bottom User Profile & Logout Section */}
-        <div className={`p-3 border-t border-foreground/5 bg-foreground/[0.01] flex items-center ${isLeftExpanded ? 'justify-between gap-2' : 'justify-center'}`}>
+        <div className={`p-3 border-t border-border bg-sidebar flex items-center ${isLeftExpanded ? 'justify-between gap-2' : 'justify-center'}`}>
           <div className="flex items-center gap-2.5 min-w-0" title={user ? user.email : 'System Reader'}>
-            <div className="w-8 h-8 rounded-full bg-indigo-600/10 flex items-center justify-center border border-indigo-500/20 text-indigo-400 font-bold shrink-0">
+            <div className="w-8 h-8 rounded-full bg-nav-active-bg flex items-center justify-center border border-accent/25 text-nav-active-text font-bold shrink-0">
               <UserIcon className="w-4 h-4" />
             </div>
             {isLeftExpanded && (
@@ -719,7 +719,7 @@ export default function ReaderPage() {
                 <span className="font-bold text-xs text-foreground truncate">
                   {user ? user.email.split('@')[0] : 'System Reader'}
                 </span>
-                <span className="text-[9px] text-foreground/45 truncate">
+                <span className="text-[9px] text-muted truncate">
                   {user ? user.email : 'Online'}
                 </span>
               </div>
@@ -728,7 +728,7 @@ export default function ReaderPage() {
           {isLeftExpanded && (
             <button
               onClick={logout}
-              className="p-1.5 hover:bg-red-500/10 text-foreground/40 hover:text-red-400 rounded-lg transition-colors cursor-pointer"
+              className="p-1.5 hover:bg-danger-bg text-muted hover:text-danger-text rounded-lg transition-colors cursor-pointer"
               title="Log Out"
             >
               <LogOut className="w-4 h-4" />
@@ -737,16 +737,16 @@ export default function ReaderPage() {
         </div>
 
         {/* Bottom Toggle Button for Left Sidebar */}
-        <div className={`p-2.5 border-t border-foreground/5 bg-foreground/[0.02] flex items-center ${isLeftExpanded ? 'justify-between px-3' : 'justify-center'}`}>
+        <div className={`p-2.5 border-t border-border bg-sidebar flex items-center ${isLeftExpanded ? 'justify-between px-3' : 'justify-center'}`}>
           {isLeftExpanded && (
-            <span className="text-[10px] font-bold text-foreground/40 uppercase tracking-widest">
+            <span className="text-[10px] font-bold text-muted uppercase tracking-widest">
               Collapse Sidebar
             </span>
           )}
           <button
             type="button"
             onClick={() => setIsLeftExpanded(!isLeftExpanded)}
-            className="p-1.5 hover:bg-foreground/5 text-foreground/50 hover:text-foreground rounded-lg transition-colors cursor-pointer flex items-center justify-center"
+            className="p-1.5 hover:bg-foreground/5 text-muted hover:text-foreground rounded-lg transition-colors cursor-pointer flex items-center justify-center"
             title={isLeftExpanded ? "Collapse Sidebar" : "Expand Sidebar"}
             aria-label={isLeftExpanded ? "Collapse Sidebar" : "Expand Sidebar"}
           >
@@ -774,26 +774,26 @@ export default function ReaderPage() {
           {/* Source url meta */}
           <div className="flex flex-wrap items-center gap-3 mb-4">
             {article.media_type === 'video' ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-red-500/10 text-red-500 border border-red-500/20">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-badge-video-bg text-badge-video-text border border-badge-video-text/20">
                 <PlayCircle className="w-3 h-3" />
                 Video
               </span>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-badge-article-bg text-badge-article-text border border-badge-article-text/20">
                 <FileText className="w-3 h-3" />
                 Article
               </span>
             )}
-            <div className="flex items-center gap-1.5 text-[10px] font-bold text-indigo-500 uppercase tracking-widest">
+            <div className="flex items-center gap-1.5 text-[10px] font-bold text-accent uppercase tracking-widest">
               <Clock className="w-3.5 h-3.5" />
               <span>{article.reading_time ? `${article.reading_time} MIN READ` : '1 MIN READ'}</span>
             </div>
-            <span className="text-foreground/30 text-xs">•</span>
+            <span className="text-muted/60 text-xs">•</span>
             <a
               href={article.original_url}
               target="_blank"
               rel="noopener noreferrer"
-              className="text-[11px] font-bold text-foreground/45 hover:text-indigo-400 uppercase tracking-wider transition-colors"
+              className="text-[11px] font-bold text-muted hover:text-accent uppercase tracking-wider transition-colors"
             >
               View Source URL
             </a>
@@ -821,7 +821,7 @@ export default function ReaderPage() {
                   <span>{beforeAudioText}</span>
                   <mark 
                     ref={activeWordRef}
-                    className="bg-foreground/10 text-foreground rounded-sm px-1 py-0.5 transition-all duration-200"
+                    className="bg-accent/25 text-foreground rounded-sm px-1 py-0.5 transition-all duration-200"
                   >
                     {highlightedAudioText}
                   </mark>
@@ -847,7 +847,7 @@ export default function ReaderPage() {
                   );
                 })
               ) : (
-                <p className="italic text-foreground/30">No content available.</p>
+                <p className="italic text-muted">No content available.</p>
               )}
             </div>
           )}
@@ -856,12 +856,12 @@ export default function ReaderPage() {
       </main>
 
       {/* 3. RIGHT SIDEBAR (Anchored Permanent AI Assistant & Notes Sidebar) */}
-      <aside className={`transition-all duration-300 fixed right-0 top-0 h-screen z-40 ${isRightExpanded ? 'translate-x-0 w-80' : 'translate-x-full w-80'} bg-background/95 backdrop-blur-md text-foreground border-l border-foreground/10 flex flex-col shrink-0 select-none overflow-hidden shadow-2xl`}>
+      <aside className={`transition-all duration-300 fixed right-0 top-0 h-screen z-40 ${isRightExpanded ? 'translate-x-0 w-80' : 'translate-x-full w-80'} bg-sidebar/95 backdrop-blur-md text-foreground border-l border-border flex flex-col shrink-0 select-none overflow-hidden shadow-2xl`}>
         {/* Sidebar Header */}
-        <div className="p-4 border-b border-foreground/5 flex items-center justify-between shrink-0">
+        <div className="p-4 border-b border-border flex items-center justify-between shrink-0">
           <div className="flex items-center gap-2">
             <div className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${
-              isChatMode ? 'bg-indigo-600 text-white shadow-sm' : 'bg-indigo-600/10 text-indigo-400'
+              isChatMode ? 'bg-accent text-accent-foreground shadow-sm' : 'bg-nav-active-bg text-nav-active-text'
             }`}>
               <Sparkles className="w-4 h-4 fill-current/25" />
             </div>
@@ -869,14 +869,14 @@ export default function ReaderPage() {
               <h3 className="font-extrabold text-xs text-foreground tracking-tight leading-none">
                 AARC Assistant
               </h3>
-              <span className="text-[9px] text-foreground/40 font-bold uppercase tracking-widest">
+              <span className="text-[9px] text-muted font-bold uppercase tracking-widest">
                 {isChatMode ? 'Chat Mode Active' : 'AI Chat & Notes'}
               </span>
             </div>
           </div>
           <div className="flex items-center gap-1.5">
             {activeHighlight && (
-              <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-md bg-indigo-500/10 text-indigo-400 border border-indigo-500/20">
+              <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-md bg-nav-active-bg text-nav-active-text border border-accent/25">
                 Passage Active
               </span>
             )}
@@ -888,7 +888,7 @@ export default function ReaderPage() {
                   setSelectedText('');
                   setAiError('');
                 }}
-                className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-md text-foreground/40 hover:text-foreground hover:bg-foreground/5 transition-colors cursor-pointer"
+                className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-md text-muted hover:text-foreground hover:bg-foreground/5 transition-colors cursor-pointer"
                 title="Reset chat to article summary"
               >
                 Reset
@@ -897,7 +897,7 @@ export default function ReaderPage() {
             <button
               type="button"
               onClick={() => setIsRightExpanded(false)}
-              className="p-1 hover:bg-foreground/5 text-foreground/40 hover:text-foreground rounded-lg transition-colors cursor-pointer ml-1"
+              className="p-1 hover:bg-foreground/5 text-muted hover:text-foreground rounded-lg transition-colors cursor-pointer ml-1"
               title="Close AI Sidebar"
               aria-label="Close AI Sidebar"
             >
@@ -910,21 +910,21 @@ export default function ReaderPage() {
         <div className="flex-1 overflow-y-auto p-4 space-y-5 scrollbar-thin flex flex-col">
           {/* Active Selected Passage Context Card */}
           {activeHighlight && (
-            <div className="bg-indigo-500/5 border border-indigo-500/15 rounded-2xl p-3 text-xs space-y-1.5 animate-fadeIn">
+            <div className="bg-surface border border-accent/25 rounded-2xl p-3 text-xs space-y-1.5 animate-fadeIn">
               <div className="flex items-center justify-between">
-                <span className="text-[9px] font-bold text-indigo-400 uppercase tracking-widest flex items-center gap-1">
+                <span className="text-[9px] font-bold text-accent uppercase tracking-widest flex items-center gap-1">
                   <BookOpen className="w-3 h-3" />
                   Selected Passage Context
                 </span>
                 <button
                   type="button"
                   onClick={() => setSelectedText('')}
-                  className="text-[9px] text-foreground/40 hover:text-foreground font-semibold uppercase tracking-wider cursor-pointer"
+                  className="text-[9px] text-muted hover:text-foreground font-semibold uppercase tracking-wider cursor-pointer"
                 >
                   Clear
                 </button>
               </div>
-              <p className="text-foreground/70 italic text-[11px] leading-relaxed line-clamp-3">
+              <p className="text-body italic text-[11px] leading-relaxed line-clamp-3">
                 &ldquo;{activeHighlight}&rdquo;
               </p>
             </div>
@@ -932,14 +932,14 @@ export default function ReaderPage() {
 
           {/* Passage Summary Text Box */}
           {(summarizeLoading || noteText) && (
-            <div className="bg-background border border-foreground/10 rounded-2xl p-3.5 space-y-2.5 shadow-sm animate-fadeIn">
+            <div className="bg-surface border border-border rounded-2xl p-3.5 space-y-2.5 shadow-sm animate-fadeIn">
               <div className="flex items-center justify-between">
-                <span className="text-[9px] font-bold text-indigo-400 uppercase tracking-widest flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 fill-indigo-400/25" />
+                <span className="text-[9px] font-bold text-accent uppercase tracking-widest flex items-center gap-1">
+                  <Sparkles className="w-3 h-3 fill-accent/20" />
                   Passage Summary
                 </span>
                 {summarizeLoading && (
-                  <span className="text-indigo-400 flex items-center gap-1 text-[10px]">
+                  <span className="text-accent flex items-center gap-1 text-[10px]">
                     <RefreshCw className="w-3 h-3 animate-spin" />
                     Generating...
                   </span>
@@ -951,7 +951,7 @@ export default function ReaderPage() {
                 placeholder={summarizeLoading ? "Generating AI summary of passage..." : "Review or modify summary notes..."}
                 disabled={summarizeLoading}
                 rows={3}
-                className="w-full bg-foreground/[0.03] border border-foreground/10 text-foreground placeholder-foreground/40 rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-indigo-500 text-xs resize-none"
+                className="w-full bg-input-bg border border-border text-foreground placeholder-muted rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-accent text-xs resize-none"
               />
               <div className="flex items-center justify-between pt-1">
                 <div className="flex items-center gap-1.5">
@@ -959,14 +959,14 @@ export default function ReaderPage() {
                     let cBg = 'bg-yellow-400';
                     if (color === 'pink') cBg = 'bg-pink-400';
                     if (color === 'green') cBg = 'bg-emerald-400';
-                    if (color === 'blue') cBg = 'bg-sky-400';
+                    if (color === 'blue') cBg = 'bg-accent';
                     return (
                       <button
                         key={color}
                         type="button"
                         onClick={() => setSelectedColor(color)}
                         className={`w-4 h-4 rounded-full cursor-pointer transition-transform ${cBg} ${
-                          selectedColor === color ? 'ring-2 ring-indigo-500 scale-110' : 'hover:scale-105 opacity-70'
+                          selectedColor === color ? 'ring-2 ring-accent scale-110' : 'hover:scale-105 opacity-70'
                         }`}
                       />
                     );
@@ -976,7 +976,7 @@ export default function ReaderPage() {
                   type="button"
                   onClick={handleAddNoteSubmit}
                   disabled={!noteText.trim()}
-                  className="px-3 py-1 bg-indigo-600 hover:bg-indigo-500 text-slate-100 font-bold rounded-lg text-[10px] uppercase tracking-wider transition-colors disabled:opacity-40 cursor-pointer shadow-sm"
+                  className="px-3 py-1 bg-accent hover:bg-accent-hover text-accent-foreground font-bold rounded-lg text-[10px] uppercase tracking-wider transition-colors disabled:opacity-40 cursor-pointer shadow-sm"
                 >
                   Save Highlight
                 </button>
@@ -988,13 +988,13 @@ export default function ReaderPage() {
           {chatHistory.length > 0 && (
             <div className="space-y-3 flex-1 animate-fadeIn">
               <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold text-foreground/40 uppercase tracking-widest block">
+                <span className="text-[10px] font-bold text-muted uppercase tracking-widest block">
                   Conversation
                 </span>
                 <button
                   type="button"
                   onClick={() => setChatHistory([])}
-                  className="text-[9px] font-bold uppercase tracking-wider text-foreground/35 hover:text-foreground/70 transition-colors cursor-pointer"
+                  className="text-[9px] font-bold uppercase tracking-wider text-muted hover:text-foreground transition-colors cursor-pointer"
                 >
                   Clear Chat
                 </button>
@@ -1004,18 +1004,18 @@ export default function ReaderPage() {
                   key={idx}
                   className={`rounded-2xl p-3.5 space-y-1.5 text-xs ${
                     msg.role === 'user'
-                      ? 'bg-indigo-600/10 border border-indigo-500/20 ml-4'
-                      : 'bg-background border border-foreground/10 mr-2 shadow-sm'
+                      ? 'bg-nav-active-bg border border-accent/20 ml-4'
+                      : 'bg-surface border border-border mr-2 shadow-sm'
                   }`}
                 >
                   <div className="flex items-center justify-between">
-                    <span className="text-[9px] font-bold uppercase tracking-wider text-indigo-400">
+                    <span className="text-[9px] font-bold uppercase tracking-wider text-accent">
                       {msg.role === 'user' ? 'You' : 'AARC AI'}
                     </span>
                     {msg.role === 'assistant' && (
                       <button
                         onClick={() => handleSaveChatAnswerToNotebook(msg.content, msg.context)}
-                        className="text-[9px] text-foreground/40 hover:text-indigo-400 flex items-center gap-1 font-bold uppercase tracking-wider cursor-pointer"
+                        className="text-[9px] text-muted hover:text-accent flex items-center gap-1 font-bold uppercase tracking-wider cursor-pointer"
                         title="Save response to highlights notebook"
                       >
                         <Check className="w-2.5 h-2.5" />
@@ -1024,11 +1024,11 @@ export default function ReaderPage() {
                     )}
                   </div>
                   {msg.context && msg.role === 'user' && (
-                    <p className="text-[10px] text-foreground/45 italic line-clamp-1 border-l-2 border-indigo-400/40 pl-1.5">
+                    <p className="text-[10px] text-muted italic line-clamp-1 border-l-2 border-accent/40 pl-1.5">
                       &ldquo;{msg.context}&rdquo;
                     </p>
                   )}
-                  <p className="text-foreground/80 leading-relaxed whitespace-pre-line">
+                  <p className="text-foreground leading-relaxed whitespace-pre-line">
                     {msg.content}
                   </p>
                 </div>
@@ -1038,26 +1038,26 @@ export default function ReaderPage() {
 
           {/* Active Highlight Empty Chat Prompt */}
           {chatHistory.length === 0 && activeHighlight && !noteText && !summarizeLoading && (
-            <div className="bg-indigo-500/[0.04] border border-dashed border-indigo-500/20 rounded-2xl p-4 text-center space-y-2 animate-fadeIn">
-              <div className="w-8 h-8 rounded-full bg-indigo-600/10 flex items-center justify-center text-indigo-400 mx-auto">
+            <div className="bg-surface border border-dashed border-accent/30 rounded-2xl p-4 text-center space-y-2 animate-fadeIn">
+              <div className="w-8 h-8 rounded-full bg-nav-active-bg flex items-center justify-center text-nav-active-text mx-auto">
                 <MessageCircle className="w-4 h-4" />
               </div>
-              <p className="text-xs font-semibold text-foreground/90">Passage Linked to Chat</p>
-              <p className="text-[11px] text-foreground/50 leading-relaxed max-w-[220px] mx-auto">
+              <p className="text-xs font-semibold text-foreground">Passage Linked to Chat</p>
+              <p className="text-[11px] text-body leading-relaxed max-w-[220px] mx-auto">
                 Ask a question about this selection below or choose an action.
               </p>
               <div className="flex items-center justify-center gap-2 pt-1">
                 <button
                   type="button"
                   onClick={triggerSummarize}
-                  className="px-2.5 py-1 bg-amber-500/10 hover:bg-amber-500/20 text-amber-500 border border-amber-500/20 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                  className="px-2.5 py-1 bg-warning-bg hover:opacity-90 text-warning-text border border-warning-border rounded-lg text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
                 >
                   📝 Summarize
                 </button>
                 <button
                   type="button"
                   onClick={triggerAskAI}
-                  className="px-2.5 py-1 bg-indigo-600/10 hover:bg-indigo-600/20 text-indigo-400 border border-indigo-500/20 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
+                  className="px-2.5 py-1 bg-nav-active-bg hover:bg-accent hover:text-accent-foreground text-nav-active-text border border-accent/25 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
                 >
                   💬 Ask AI
                 </button>
@@ -1066,25 +1066,25 @@ export default function ReaderPage() {
           )}
 
           {aiLoading && (
-            <div className="flex items-center gap-2 p-3 bg-indigo-500/5 border border-indigo-500/15 rounded-2xl text-xs text-indigo-400 animate-fadeIn">
+            <div className="flex items-center gap-2 p-3 bg-nav-active-bg border border-accent/25 rounded-2xl text-xs text-nav-active-text animate-fadeIn">
               <RefreshCw className="w-3.5 h-3.5 animate-spin" />
               <span>AARC AI is thinking...</span>
             </div>
           )}
           {aiError && (
-            <div className="p-3 bg-red-950/20 border border-red-900/30 rounded-2xl text-xs text-red-400 animate-fadeIn">
+            <div className="p-3 bg-danger-bg border border-danger-border rounded-2xl text-xs text-danger-text animate-fadeIn">
               {aiError}
             </div>
           )}
 
           {/* Groq Article Executive Summary: ONLY visible if user has NOT highlighted text AND user has NOT started a chat */}
           {!activeHighlight && chatHistory.length === 0 && article?.summary && article.summary.bullet_points.length > 0 && (
-            <div className="pt-2 border-t border-foreground/5 animate-fadeIn">
-              <h3 className="font-extrabold text-[10px] text-indigo-400 uppercase tracking-widest mb-3 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 fill-indigo-400/25" />
+            <div className="pt-2 border-t border-border animate-fadeIn">
+              <h3 className="font-extrabold text-[10px] text-accent uppercase tracking-widest mb-3 flex items-center gap-1.5">
+                <Sparkles className="w-3.5 h-3.5 fill-accent/20" />
                 Article Executive Summary
               </h3>
-              <ul className="space-y-2.5 text-xs text-foreground/70 pl-4 list-disc marker:text-indigo-500/80 leading-relaxed">
+              <ul className="space-y-2.5 text-xs text-body pl-4 list-disc marker:text-accent/80 leading-relaxed">
                 {article.summary.bullet_points.map((bullet, idx) => (
                   <li key={idx}>{bullet}</li>
                 ))}
@@ -1095,7 +1095,7 @@ export default function ReaderPage() {
           {/* Topic Tags */}
           {article && article.tags.length > 0 && (
             <div>
-              <h3 className="font-extrabold text-[10px] text-indigo-400 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+              <h3 className="font-extrabold text-[10px] text-accent uppercase tracking-widest mb-3 flex items-center gap-1.5">
                 <TagIcon className="w-3.5 h-3.5" />
                 Topic Tags
               </h3>
@@ -1103,7 +1103,7 @@ export default function ReaderPage() {
                 {article.tags.map((t) => (
                   <span
                     key={t.id}
-                    className="px-2.5 py-1 text-[10px] font-bold uppercase rounded-lg bg-background border border-foreground/10 text-foreground/60"
+                    className="px-2.5 py-1 text-[10px] font-bold uppercase rounded-lg bg-tag-bg border border-tag-border text-body"
                   >
                     {t.name}
                   </span>
@@ -1114,12 +1114,12 @@ export default function ReaderPage() {
 
           {/* Digital Notebook Annotations / Highlights */}
           <div>
-            <h3 className="font-extrabold text-[10px] text-indigo-400 uppercase tracking-widest mb-3 flex items-center gap-1.5">
+            <h3 className="font-extrabold text-[10px] text-accent uppercase tracking-widest mb-3 flex items-center gap-1.5">
               <MessageSquare className="w-3.5 h-3.5" />
               Saved Highlights ({highlights.length})
             </h3>
             {highlights.length === 0 ? (
-              <div className="text-center py-6 text-foreground/40 text-xs italic border border-dashed border-foreground/10 rounded-2xl p-4">
+              <div className="text-center py-6 text-muted text-xs italic border border-dashed border-border rounded-2xl p-4">
                 Select text in the reader canvas to summarize, ask AI, or highlight.
               </div>
             ) : (
@@ -1128,32 +1128,32 @@ export default function ReaderPage() {
                   let dotColor = 'bg-yellow-400';
                   if (hl.color === 'pink') dotColor = 'bg-pink-400';
                   if (hl.color === 'green') dotColor = 'bg-emerald-400';
-                  if (hl.color === 'blue') dotColor = 'bg-sky-400';
+                  if (hl.color === 'blue') dotColor = 'bg-accent';
 
                   return (
                     <div
                       key={hl.id}
-                      className="bg-background border border-foreground/10 rounded-2xl p-3.5 relative group hover:border-foreground/20 transition-colors shadow-sm"
+                      className="bg-surface border border-border rounded-2xl p-3.5 relative group hover:border-accent/40 transition-colors shadow-sm"
                     >
                       <div className="flex items-center gap-1.5 mb-1.5">
                         <span className={`w-2 h-2 rounded-full ${dotColor}`}></span>
-                        <span className="text-[9px] text-foreground/40 font-bold uppercase tracking-wider">
+                        <span className="text-[9px] text-muted font-bold uppercase tracking-wider">
                           Annotated Highlight
                         </span>
                         <button
                           onClick={() => handleDeleteHighlight(hl.id)}
-                          className="absolute top-3 right-3 p-1 text-foreground/30 hover:text-red-400 rounded-lg opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
+                          className="absolute top-3 right-3 p-1 text-muted/60 hover:text-danger-text rounded-lg opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
                           title="Delete Highlight"
                         >
                           <Trash2 className="w-3.5 h-3.5" />
                         </button>
                       </div>
-                      <p className="text-xs italic text-foreground/60 border-l border-foreground/15 pl-2 mb-1.5 line-clamp-3 leading-relaxed">
+                      <p className="text-xs italic text-body border-l border-border pl-2 mb-1.5 line-clamp-3 leading-relaxed">
                         &ldquo;{hl.selected_text}&rdquo;
                       </p>
                       {hl.note && (
-                        <div className="mt-2 pt-2 border-t border-foreground/5">
-                          <p className="text-xs text-foreground/80 font-medium leading-relaxed whitespace-pre-line">
+                        <div className="mt-2 pt-2 border-t border-border">
+                          <p className="text-xs text-foreground font-medium leading-relaxed whitespace-pre-line">
                             {hl.note}
                           </p>
                         </div>
@@ -1167,21 +1167,21 @@ export default function ReaderPage() {
         </div>
 
         {/* Sticky Bottom Chat Input Bar */}
-        <form onSubmit={handleAskAISubmit} className="p-3 border-t border-foreground/5 bg-background shrink-0 space-y-2">
-          <div className="flex items-center gap-2 bg-foreground/[0.03] border border-foreground/10 rounded-2xl px-3 py-1.5 focus-within:border-indigo-500/50 transition-colors">
+        <form onSubmit={handleAskAISubmit} className="p-3 border-t border-border bg-sidebar shrink-0 space-y-2">
+          <div className="flex items-center gap-2 bg-input-bg border border-border rounded-2xl px-3 py-1.5 focus-within:border-accent transition-colors">
             <input
               ref={aiInputRef}
               type="text"
               value={aiQuestion}
               onChange={(e) => setAiQuestion(e.target.value)}
               placeholder={activeHighlight ? "Ask about selected passage..." : "Ask AARC about this article..."}
-              className="flex-1 bg-transparent text-foreground placeholder-foreground/40 text-xs focus:outline-none py-1"
+              className="flex-1 bg-transparent text-foreground placeholder-muted text-xs focus:outline-none py-1"
               disabled={aiLoading}
             />
             <button
               type="submit"
               disabled={aiLoading || !aiQuestion.trim()}
-              className="p-1.5 bg-indigo-600 hover:bg-indigo-500 text-slate-100 rounded-xl transition-colors disabled:opacity-40 cursor-pointer shadow-sm shrink-0"
+              className="p-1.5 bg-accent hover:bg-accent-hover text-accent-foreground rounded-xl transition-colors disabled:opacity-40 cursor-pointer shadow-sm shrink-0"
               title="Send message"
             >
               {aiLoading ? (
@@ -1192,11 +1192,11 @@ export default function ReaderPage() {
             </button>
           </div>
           <div className="flex items-center justify-between px-1">
-            <span className="text-[9px] text-foreground/40 font-medium truncate max-w-[200px]">
+            <span className="text-[9px] text-muted font-medium truncate max-w-[200px]">
               {activeHighlight ? "Grounded on selection" : "Grounded on article"}
             </span>
             {activeHighlight && (
-              <span className="text-[9px] text-indigo-400 font-bold uppercase tracking-wider shrink-0">
+              <span className="text-[9px] text-accent font-bold uppercase tracking-wider shrink-0">
                 Context Active
               </span>
             )}
@@ -1209,7 +1209,7 @@ export default function ReaderPage() {
         <button
           type="button"
           onClick={() => setIsRightExpanded(true)}
-          className="fixed bottom-6 right-6 z-30 p-4 bg-indigo-600 text-white rounded-full shadow-lg hover:bg-indigo-700 transition-all hover:scale-105 cursor-pointer flex items-center justify-center"
+          className="fixed bottom-6 right-6 z-30 p-4 bg-accent text-accent-foreground rounded-full shadow-lg hover:bg-accent-hover transition-all hover:scale-105 cursor-pointer flex items-center justify-center"
           title="Open AI Companion"
           aria-label="Open AI Companion"
         >
@@ -1226,20 +1226,20 @@ export default function ReaderPage() {
             top: tooltipState.y - 10,
           }}
           onMouseDown={(e) => e.stopPropagation()}
-          className="absolute z-50 max-w-sm bg-slate-900 text-slate-100 p-3 rounded-xl shadow-2xl border border-slate-700 text-sm animate-tooltipAppear -translate-x-1/2 -translate-y-full pointer-events-auto"
+          className="absolute z-50 max-w-sm bg-surface text-foreground p-3 rounded-xl shadow-2xl border border-border text-sm animate-tooltipAppear -translate-x-1/2 -translate-y-full pointer-events-auto"
         >
           {tooltipState.loading && (
             <div className="flex items-center gap-2.5 py-1 px-1">
               <span className="relative flex h-2.5 w-2.5">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-indigo-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-indigo-500"></span>
+                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-accent-hover opacity-75"></span>
+                <span className="relative inline-flex rounded-full h-2.5 w-2.5 bg-accent"></span>
               </span>
-              <span className="text-slate-300 font-medium text-xs animate-pulse">Analyzing...</span>
+              <span className="text-body font-medium text-xs animate-pulse">Analyzing...</span>
             </div>
           )}
 
           {!tooltipState.loading && tooltipState.error && (
-            <p className="text-slate-400 text-xs leading-relaxed py-0.5">
+            <p className="text-muted text-xs leading-relaxed py-0.5">
               {tooltipState.error}
             </p>
           )}
@@ -1259,14 +1259,14 @@ export default function ReaderPage() {
                 }}
                 className={`absolute top-0 right-0 p-1 rounded-md transition-colors cursor-pointer ${
                   tooltipState.saved
-                    ? 'text-indigo-500'
-                    : 'text-slate-400 hover:text-slate-200'
+                    ? 'text-accent'
+                    : 'text-muted hover:text-foreground'
                 }`}
                 title={tooltipState.saved ? 'Saved to Vocabulary' : 'Save to Vocabulary'}
               >
-                <Bookmark className={`w-4 h-4 ${tooltipState.saved ? 'fill-indigo-500 text-indigo-500' : ''}`} />
+                <Bookmark className={`w-4 h-4 ${tooltipState.saved ? 'fill-accent text-accent' : ''}`} />
               </button>
-              <p className="text-slate-100 text-xs leading-relaxed whitespace-pre-line">
+              <p className="text-foreground text-xs leading-relaxed whitespace-pre-line">
                 {tooltipState.result}
               </p>
             </div>
@@ -1276,21 +1276,21 @@ export default function ReaderPage() {
 
       {/* URL INGEST MODAL DIALOG */}
       {isIngestOpen && (
-        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
-          <div className="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl relative animate-scaleUp text-slate-100">
+        <div className="fixed inset-0 bg-backdrop backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
+          <div className="max-w-md w-full bg-surface border border-border rounded-3xl p-6 shadow-2xl relative animate-scaleUp text-foreground">
             <button 
               onClick={() => setIsIngestOpen(false)}
-              className="absolute top-4 right-4 p-1 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-slate-100 cursor-pointer"
+              className="absolute top-4 right-4 p-1 hover:bg-foreground/5 rounded-lg text-muted hover:text-foreground cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
 
             <div className="mb-6">
-              <h3 className="font-extrabold text-base text-slate-200 flex items-center gap-2">
-                <Globe className="w-4.5 h-4.5 text-indigo-400" />
+              <h3 className="font-extrabold text-base text-foreground flex items-center gap-2">
+                <Globe className="w-4.5 h-4.5 text-accent" />
                 Ingest New Content
               </h3>
-              <p className="text-slate-500 text-xs mt-1">
+              <p className="text-muted text-xs mt-1">
                 Paste any standard Web article URL or YouTube video link to scrape, clean, and analyze it.
               </p>
             </div>

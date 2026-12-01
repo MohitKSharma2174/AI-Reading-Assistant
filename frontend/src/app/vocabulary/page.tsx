@@ -105,12 +105,12 @@ export default function VocabularyPage() {
         <div className="max-w-[840px] w-full mx-auto px-6 py-12 md:py-16 flex flex-col">
 
           {/* Header */}
-          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-8 pb-6 border-b border-foreground/10">
+          <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-4 mb-8 pb-6 border-b border-border">
             <div>
               <h2 className="text-3xl sm:text-4xl font-serif font-black tracking-tight text-foreground leading-none">
                 Vocabulary
               </h2>
-              <p className="text-foreground/45 text-xs font-bold uppercase tracking-widest mt-2">
+              <p className="text-muted text-xs font-bold uppercase tracking-widest mt-2">
                 Your saved jargon and AI definitions.
               </p>
             </div>
@@ -118,7 +118,7 @@ export default function VocabularyPage() {
             <div className="flex items-center gap-2">
               <button
                 onClick={handleManualSync}
-                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-foreground/60 hover:text-indigo-400 border border-foreground/10 rounded-md transition-colors cursor-pointer"
+                className="flex items-center gap-1.5 px-3 py-1.5 text-xs font-bold uppercase tracking-wider text-body hover:text-accent border border-border rounded-md transition-colors cursor-pointer"
                 title="Refresh vocabulary list"
               >
                 <RefreshCw className={`w-3.5 h-3.5 ${loading ? 'animate-spin' : ''}`} />
@@ -131,24 +131,24 @@ export default function VocabularyPage() {
           {vocabulary.length > 0 && (
             <div className="mb-6 flex items-center justify-between gap-4">
               <div className="relative flex-1 max-w-sm">
-                <Search className="w-4 h-4 text-foreground/40 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+                <Search className="w-4 h-4 text-muted absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
                 <input
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
                   placeholder="Filter saved words or definitions..."
-                  className="w-full bg-foreground/[0.02] border border-foreground/10 rounded-xl pl-9 pr-4 py-2 text-xs text-foreground placeholder:text-foreground/40 focus:outline-none focus:border-indigo-500/50 transition-colors"
+                  className="w-full bg-input-bg border border-border rounded-xl pl-9 pr-4 py-2 text-xs text-foreground placeholder:text-muted focus:outline-none focus:border-accent transition-colors"
                 />
                 {searchQuery && (
                   <button
                     onClick={() => setSearchQuery('')}
-                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-foreground/40 hover:text-foreground"
+                    className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-foreground"
                   >
                     <X className="w-3 h-3" />
                   </button>
                 )}
               </div>
-              <span className="text-[10px] font-bold uppercase tracking-wider text-foreground/40 shrink-0">
+              <span className="text-[10px] font-bold uppercase tracking-wider text-muted shrink-0">
                 {filteredVocabulary.length} {filteredVocabulary.length === 1 ? 'Word' : 'Words'}
               </span>
             </div>
@@ -156,14 +156,14 @@ export default function VocabularyPage() {
 
           {/* Error Message */}
           {error && (
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-red-950/20 border border-red-900/40 rounded-2xl text-red-400 mb-8">
+            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-4 bg-danger-bg border border-danger-border rounded-2xl text-danger-text mb-8">
               <div className="flex items-start gap-3">
-                <AlertCircle className="w-5 h-5 text-red-500 shrink-0 mt-0.5" />
+                <AlertCircle className="w-5 h-5 text-danger-text shrink-0 mt-0.5" />
                 <div>
                   <p className="text-xs font-semibold">{error}</p>
                   {error.toLowerCase().includes('backend') || error.toLowerCase().includes('connect') || error.toLowerCase().includes('fetch') || error.toLowerCase().includes('failed') || error.toLowerCase().includes('unreachable') ? (
-                    <p className="text-[11px] text-red-400/80 mt-1">
-                      Tip: If running locally, verify the backend is running with <code className="bg-red-950/60 px-1 py-0.5 rounded font-mono text-[10px]">uvicorn main:app --port 8000</code>. If deployed, the backend server (e.g. Render) may take 30–50s to wake up on first request.
+                    <p className="text-[11px] text-danger-text/80 mt-1">
+                      Tip: If running locally, verify the backend is running with <code className="bg-danger-bg px-1 py-0.5 rounded font-mono text-[10px]">uvicorn main:app --port 8000</code>. If deployed, the backend server (e.g. Render) may take 30–50s to wake up on first request.
                     </p>
                   ) : null}
                 </div>
@@ -171,7 +171,7 @@ export default function VocabularyPage() {
               <button
                 type="button"
                 onClick={handleManualSync}
-                className="self-end sm:self-center px-3 py-1.5 text-xs font-bold text-red-300 bg-red-900/30 hover:bg-red-900/50 rounded-lg transition-colors cursor-pointer shrink-0"
+                className="self-end sm:self-center px-3 py-1.5 text-xs font-bold text-danger-text bg-danger-bg hover:opacity-85 rounded-lg transition-colors cursor-pointer shrink-0"
               >
                 Retry
               </button>
@@ -181,26 +181,26 @@ export default function VocabularyPage() {
           {/* Loading State */}
           {loading ? (
             <div className="flex flex-col items-center justify-center py-24 gap-3">
-              <RefreshCw className="w-6 h-6 text-indigo-500 animate-spin" />
-              <p className="text-foreground/40 text-xs font-bold uppercase tracking-widest">
+              <RefreshCw className="w-6 h-6 text-accent animate-spin" />
+              <p className="text-muted text-xs font-bold uppercase tracking-widest">
                 Loading Vocabulary...
               </p>
             </div>
           ) : vocabulary.length === 0 ? (
             /* Empty State */
-            <div className="flex flex-col items-center justify-center py-20 text-center border border-dashed border-foreground/10 rounded-2xl p-8 max-w-md mx-auto mt-6">
-              <div className="w-12 h-12 rounded-2xl bg-indigo-600/10 flex items-center justify-center mb-4 text-indigo-400">
+            <div className="flex flex-col items-center justify-center py-20 text-center border border-dashed border-border rounded-2xl p-8 max-w-md mx-auto mt-6">
+              <div className="w-12 h-12 rounded-2xl bg-nav-active-bg flex items-center justify-center mb-4 text-nav-active-text">
                 <BookText className="w-6 h-6" />
               </div>
-              <h3 className="font-serif font-bold text-foreground/90 text-lg">
+              <h3 className="font-serif font-bold text-foreground text-lg">
                 No Vocabulary Saved
               </h3>
-              <p className="text-foreground/50 text-xs mt-1.5 max-w-xs leading-relaxed">
+              <p className="text-muted text-xs mt-1.5 max-w-xs leading-relaxed">
                 Highlight words in any article to build your vocabulary.
               </p>
               <Link
                 href="/dashboard"
-                className="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-indigo-600 hover:bg-indigo-500 text-slate-100 rounded-xl text-xs font-bold transition-colors shadow-sm"
+                className="mt-6 inline-flex items-center gap-2 px-4 py-2 bg-accent hover:bg-accent-hover text-accent-foreground rounded-xl text-xs font-bold transition-colors shadow-sm"
               >
                 <span>Read Articles in Library</span>
                 <ArrowRight className="w-3.5 h-3.5" />
@@ -208,7 +208,7 @@ export default function VocabularyPage() {
             </div>
           ) : filteredVocabulary.length === 0 ? (
             /* Search filter yielded no results */
-            <div className="text-center py-16 text-foreground/50 text-xs">
+            <div className="text-center py-16 text-muted text-xs">
               No vocabulary items match &ldquo;{searchQuery}&rdquo;.
             </div>
           ) : (
@@ -217,7 +217,7 @@ export default function VocabularyPage() {
               {filteredVocabulary.map((item) => (
                 <div
                   key={item.id}
-                  className="bg-foreground/[0.02] border border-foreground/10 rounded-xl p-5 hover:border-indigo-500/30 hover:bg-foreground/[0.035] transition-all duration-200 group relative flex flex-col justify-between shadow-2xs"
+                  className="bg-surface border border-border rounded-xl p-5 hover:border-accent/40 hover:bg-surface/90 transition-all duration-200 group relative flex flex-col justify-between shadow-2xs"
                 >
                   {/* Top row: Word and Delete Button */}
                   <div>
@@ -228,7 +228,7 @@ export default function VocabularyPage() {
                       <button
                         onClick={() => handleDelete(item.id)}
                         disabled={deletingId === item.id}
-                        className="p-1.5 text-foreground/30 hover:text-red-400 hover:bg-red-500/10 rounded-lg opacity-80 sm:opacity-0 group-hover:opacity-100 transition-all duration-150 cursor-pointer shrink-0 disabled:opacity-50"
+                        className="p-1.5 text-muted/60 hover:text-danger-text hover:bg-danger-bg rounded-lg opacity-80 sm:opacity-0 group-hover:opacity-100 transition-all duration-150 cursor-pointer shrink-0 disabled:opacity-50"
                         title="Delete from vocabulary"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -236,19 +236,19 @@ export default function VocabularyPage() {
                     </div>
 
                     {/* Definition */}
-                    <p className="text-sm text-foreground/80 leading-relaxed whitespace-pre-line font-normal">
+                    <p className="text-sm text-body leading-relaxed whitespace-pre-line font-normal">
                       {item.definition}
                     </p>
                   </div>
 
                   {/* Card Footer: Metadata chip */}
-                  <div className="mt-4 pt-3 border-t border-foreground/5 flex items-center justify-between text-[10px] text-foreground/40 font-medium">
+                  <div className="mt-4 pt-3 border-t border-border flex items-center justify-between text-[10px] text-muted font-medium">
                     <span className="flex items-center gap-1">
-                      <Bookmark className="w-3 h-3 text-indigo-400/80" />
+                      <Bookmark className="w-3 h-3 text-accent/80" />
                       <span>Saved Definition</span>
                     </span>
                     {item.created_at && (
-                      <span className="text-[9px] uppercase tracking-wider text-foreground/35">
+                      <span className="text-[9px] uppercase tracking-wider text-muted">
                         {new Date(item.created_at).toLocaleDateString(undefined, {
                           month: 'short',
                           day: 'numeric',
@@ -264,18 +264,18 @@ export default function VocabularyPage() {
       </main>
 
       {/* 3. RIGHT SIDEBAR */}
-      <aside className="w-80 bg-foreground/[0.02] text-foreground border-l border-foreground/5 hidden lg:flex flex-col h-full shrink-0 p-6 overflow-y-auto select-none space-y-8">
+      <aside className="w-80 bg-sidebar text-foreground border-l border-border hidden lg:flex flex-col h-full shrink-0 p-6 overflow-y-auto select-none space-y-8">
         <div>
-          <h3 className="font-extrabold text-[10px] text-indigo-400 uppercase tracking-widest mb-4 flex items-center gap-1.5">
+          <h3 className="font-extrabold text-[10px] text-accent uppercase tracking-widest mb-4 flex items-center gap-1.5">
             <BarChart2 className="w-3.5 h-3.5" />
             Vocabulary Stats
           </h3>
-          <div className="grid grid-cols-2 gap-3.5 bg-background border border-foreground/10 rounded-2xl p-4 shadow-sm">
+          <div className="grid grid-cols-2 gap-3.5 bg-surface border border-border rounded-2xl p-4 shadow-sm">
             <div className="flex flex-col">
               <span className="text-[20px] font-black text-foreground font-mono">
                 {vocabulary.length}
               </span>
-              <span className="text-[9px] font-bold text-foreground/50 uppercase tracking-wider">
+              <span className="text-[9px] font-bold text-muted uppercase tracking-wider">
                 Total Words
               </span>
             </div>
@@ -283,7 +283,7 @@ export default function VocabularyPage() {
               <span className="text-[20px] font-black text-foreground font-mono">
                 {new Set(vocabulary.map((v) => v.word.charAt(0).toUpperCase())).size}
               </span>
-              <span className="text-[9px] font-bold text-foreground/50 uppercase tracking-wider">
+              <span className="text-[9px] font-bold text-muted uppercase tracking-wider">
                 Unique Initials
               </span>
             </div>
@@ -291,37 +291,37 @@ export default function VocabularyPage() {
         </div>
 
         {/* Jargon Buster Guide Card */}
-        <div className="bg-indigo-500/5 border border-indigo-500/20 rounded-2xl p-5 space-y-2.5 text-foreground/80 shadow-sm">
-          <h4 className="font-extrabold text-[10px] text-indigo-400 uppercase tracking-widest flex items-center gap-1.5">
-            <Sparkles className="w-3.5 h-3.5 fill-indigo-400/25" />
+        <div className="bg-surface border border-border rounded-2xl p-5 space-y-2.5 text-body shadow-sm">
+          <h4 className="font-extrabold text-[10px] text-accent uppercase tracking-widest flex items-center gap-1.5">
+            <Sparkles className="w-3.5 h-3.5 fill-accent/20" />
             How to Build Vocabulary
           </h4>
-          <p className="text-xs text-foreground/60 leading-relaxed">
+          <p className="text-xs text-body leading-relaxed">
             While reading any article, simply select a technical word or phrase. The Jargon Buster Magic Tooltip will explain it with AI.
           </p>
-          <p className="text-xs text-foreground/60 leading-relaxed">
-            Tap the <Bookmark className="w-3 h-3 inline text-indigo-400 mx-0.5" /> Bookmark icon inside the tooltip to save the explanation straight into this review notebook.
+          <p className="text-xs text-body leading-relaxed">
+            Tap the <Bookmark className="w-3 h-3 inline text-accent mx-0.5" /> Bookmark icon inside the tooltip to save the explanation straight into this review notebook.
           </p>
         </div>
       </aside>
 
       {/* URL INGEST MODAL DIALOG */}
       {isIngestOpen && (
-        <div className="fixed inset-0 bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
-          <div className="max-w-md w-full bg-slate-900 border border-slate-800 rounded-3xl p-6 shadow-2xl relative animate-scaleUp text-slate-100">
+        <div className="fixed inset-0 bg-backdrop backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
+          <div className="max-w-md w-full bg-surface border border-border rounded-3xl p-6 shadow-2xl relative animate-scaleUp text-foreground">
             <button
               onClick={() => setIsIngestOpen(false)}
-              className="absolute top-4 right-4 p-1 hover:bg-slate-800 rounded-lg text-slate-400 hover:text-slate-100 cursor-pointer"
+              className="absolute top-4 right-4 p-1 hover:bg-foreground/5 rounded-lg text-muted hover:text-foreground cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
 
             <div className="mb-6">
-              <h3 className="font-extrabold text-base text-slate-200 flex items-center gap-2">
-                <Globe className="w-4.5 h-4.5 text-indigo-400" />
+              <h3 className="font-extrabold text-base text-foreground flex items-center gap-2">
+                <Globe className="w-4.5 h-4.5 text-accent" />
                 Ingest New Content
               </h3>
-              <p className="text-slate-500 text-xs mt-1">
+              <p className="text-muted text-xs mt-1">
                 Paste any standard Web article URL or YouTube video link to scrape, clean, and analyze it.
               </p>
             </div>

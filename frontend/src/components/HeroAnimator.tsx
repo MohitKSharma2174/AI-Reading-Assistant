@@ -57,7 +57,7 @@ export default function HeroAnimator() {
 
   return (
     <div
-      className="h-72 w-full max-w-2xl mx-auto relative flex items-center justify-center rounded-2xl border border-foreground/10 bg-foreground/[0.02] backdrop-blur-xs overflow-hidden select-none"
+      className="h-72 w-full max-w-2xl mx-auto relative flex items-center justify-center rounded-2xl border border-border bg-surface backdrop-blur-xs overflow-hidden select-none"
     >
       {/* Background Subtle Grid Pattern */}
       <div
@@ -70,8 +70,8 @@ export default function HeroAnimator() {
 
       {/* Top Phase Status Tag */}
       <div className="absolute top-3.5 left-4 z-20 flex items-center gap-2">
-        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-foreground/5 border border-foreground/10 text-foreground/70">
-          <span className="w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse" />
+        <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-bold tracking-wider uppercase bg-tag-bg border border-tag-border text-body">
+          <span className="w-1.5 h-1.5 rounded-full bg-accent animate-pulse" />
           {phase === 0 && 'Anything: Universal Sources'}
           {phase === 1 && 'Companion: Intelligent Synthesis'}
           {phase === 2 && 'Anywhere: Multi-Device Responsive'}
@@ -106,10 +106,10 @@ export default function HeroAnimator() {
                   repeat: Infinity,
                   repeatType: 'reverse'
                 }}
-                className="absolute flex flex-col items-center gap-1 p-3 rounded-2xl bg-foreground/[0.04] border border-foreground/15 shadow-sm text-red-500 backdrop-blur-xs"
+                className="absolute flex flex-col items-center gap-1 p-3 rounded-2xl bg-badge-video-bg border border-border shadow-sm text-badge-video-text backdrop-blur-xs"
               >
                 <Youtube className="w-7 h-7" />
-                <span className="text-[9px] font-mono text-foreground/50">YouTube</span>
+                <span className="text-[9px] font-mono text-muted">YouTube</span>
               </motion.div>
 
               {/* BookOpen Icon (Right, floating inward) */}
@@ -126,10 +126,10 @@ export default function HeroAnimator() {
                   repeat: Infinity,
                   repeatType: 'reverse'
                 }}
-                className="absolute flex flex-col items-center gap-1 p-3 rounded-2xl bg-foreground/[0.04] border border-foreground/15 shadow-sm text-indigo-400 backdrop-blur-xs"
+                className="absolute flex flex-col items-center gap-1 p-3 rounded-2xl bg-badge-article-bg border border-border shadow-sm text-badge-article-text backdrop-blur-xs"
               >
                 <BookOpen className="w-7 h-7" />
-                <span className="text-[9px] font-mono text-foreground/50">Books</span>
+                <span className="text-[9px] font-mono text-muted">Books</span>
               </motion.div>
 
               {/* FileText Icon (Top/Center, floating inward) */}
@@ -146,13 +146,13 @@ export default function HeroAnimator() {
                   repeat: Infinity,
                   repeatType: 'reverse'
                 }}
-                className="absolute flex flex-col items-center gap-1 p-3 rounded-2xl bg-foreground/[0.04] border border-foreground/15 shadow-sm text-amber-500 backdrop-blur-xs"
+                className="absolute flex flex-col items-center gap-1 p-3 rounded-2xl bg-nav-active-bg border border-border shadow-sm text-accent backdrop-blur-xs"
               >
                 <FileText className="w-7 h-7" />
-                <span className="text-[9px] font-mono text-foreground/50">Articles</span>
+                <span className="text-[9px] font-mono text-muted">Articles</span>
               </motion.div>
 
-              <div className="absolute -bottom-2 text-[10px] font-mono text-foreground/40">
+              <div className="absolute -bottom-2 text-[10px] font-mono text-muted">
                 Any source floating inward into AARC
               </div>
             </motion.div>
@@ -173,14 +173,14 @@ export default function HeroAnimator() {
                 <motion.div
                   animate={{ rotate: 360 }}
                   transition={{ duration: 5, repeat: Infinity, ease: 'linear' }}
-                  className="absolute inset-0 rounded-full border border-dashed border-indigo-500/50"
+                  className="absolute inset-0 rounded-full border border-dashed border-accent/50"
                 />
 
                 {/* Second reverse orbiting ring */}
                 <motion.div
                   animate={{ rotate: -360 }}
                   transition={{ duration: 3.5, repeat: Infinity, ease: 'linear' }}
-                  className="absolute inset-2 rounded-full border border-foreground/15"
+                  className="absolute inset-2 rounded-full border border-border"
                 />
 
                 {/* Central rotating spark / AI node */}
@@ -194,9 +194,9 @@ export default function HeroAnimator() {
                     repeat: Infinity,
                     ease: 'easeInOut'
                   }}
-                  className="w-11 h-11 rounded-2xl bg-foreground/10 border border-foreground/20 flex items-center justify-center text-foreground shadow-md backdrop-blur-sm"
+                  className="w-11 h-11 rounded-2xl bg-nav-active-bg border border-accent/30 flex items-center justify-center text-foreground shadow-md backdrop-blur-sm"
                 >
-                  <Sparkles className="w-5 h-5 text-indigo-400" />
+                  <Sparkles className="w-5 h-5 text-accent" />
                 </motion.div>
               </div>
 
@@ -204,7 +204,7 @@ export default function HeroAnimator() {
                 <span className="text-sm font-serif font-bold text-foreground block">
                   Your Reading Companion
                 </span>
-                <span className="text-[10px] font-mono text-foreground/45">
+                <span className="text-[10px] font-mono text-muted">
                   AI De-cluttering & Passage Extraction
                 </span>
               </div>
@@ -233,7 +233,7 @@ export default function HeroAnimator() {
               className="border border-foreground rounded-lg p-2 bg-background/90 shadow-md flex flex-col justify-between overflow-hidden relative z-10"
             >
               {/* Device Header Bar */}
-              <div className="flex items-center justify-between pb-1 mb-1 border-b border-foreground/10 text-foreground/60">
+              <div className="flex items-center justify-between pb-1 mb-1 border-b border-border text-body">
                 <span className="text-[9px] font-mono font-medium">
                   {devices[deviceIndex].name}
                 </span>
@@ -256,7 +256,7 @@ export default function HeroAnimator() {
               </div>
 
               {/* Minimal Device Footer Indicator */}
-              <div className="flex items-center justify-between pt-1 border-t border-foreground/10 text-[8px] text-foreground/40 font-mono">
+              <div className="flex items-center justify-between pt-1 border-t border-border text-[8px] text-muted font-mono">
                 <span>Clean Layout</span>
                 <span>Anywhere</span>
               </div>
@@ -274,7 +274,7 @@ export default function HeroAnimator() {
           return (
             <div
               key={dev.name}
-              className={`flex items-center gap-1.5 text-xs transition-colors duration-200 ${isActive ? 'text-foreground font-semibold' : 'text-foreground/30'
+              className={`flex items-center gap-1.5 text-xs transition-colors duration-200 ${isActive ? 'text-accent font-semibold' : 'text-muted'
                 }`}
             >
               <Icon className={`w-3.5 h-3.5 ${isActive ? 'scale-110' : ''} transition-transform`} />

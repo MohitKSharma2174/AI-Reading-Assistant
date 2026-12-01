@@ -123,48 +123,48 @@ export default function CommandPalette() {
   return (
     <div
       onClick={closePalette}
-      className="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-background/50 backdrop-blur-sm animate-fadeIn"
+      className="fixed inset-0 z-50 flex items-start justify-center pt-20 bg-backdrop backdrop-blur-sm animate-fadeIn"
     >
       <div
         onClick={(e) => e.stopPropagation()}
-        className="w-full max-w-xl bg-background border border-foreground/10 rounded-xl shadow-2xl overflow-hidden flex flex-col mx-4 animate-scaleUp"
+        className="w-full max-w-xl bg-surface border border-border rounded-xl shadow-2xl overflow-hidden flex flex-col mx-4 animate-scaleUp"
       >
         {/* Search Input Bar */}
-        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-foreground/10 bg-foreground/[0.02]">
-          <Search className="w-5 h-5 text-foreground/45 shrink-0" />
+        <div className="flex items-center gap-3 px-4 py-3.5 border-b border-border bg-input-bg">
+          <Search className="w-5 h-5 text-muted shrink-0" />
           <input
             ref={inputRef}
             type="text"
             value={query}
             onChange={(e) => handleQueryChange(e.target.value)}
             placeholder="Search your library..."
-            className="w-full bg-transparent text-foreground placeholder-foreground/40 text-sm focus:outline-none"
+            className="w-full bg-transparent text-foreground placeholder-muted text-sm focus:outline-none"
           />
-          {loading && <Loader2 className="w-4 h-4 text-indigo-500 animate-spin shrink-0" />}
+          {loading && <Loader2 className="w-4 h-4 text-accent animate-spin shrink-0" />}
           {query && !loading && (
             <button
               type="button"
               onClick={() => handleQueryChange('')}
-              className="p-1 hover:bg-foreground/5 rounded text-foreground/40 hover:text-foreground cursor-pointer"
+              className="p-1 hover:bg-foreground/5 rounded text-muted hover:text-foreground cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
           )}
-          <span className="text-[10px] font-bold text-foreground/40 border border-foreground/15 rounded px-1.5 py-0.5 uppercase shrink-0">
+          <span className="text-[10px] font-bold text-muted border border-border rounded px-1.5 py-0.5 uppercase shrink-0">
             Esc
           </span>
         </div>
 
         {/* Results List */}
-        <div className="max-h-80 overflow-y-auto p-2 divide-y divide-foreground/5">
+        <div className="max-h-80 overflow-y-auto p-2 divide-y divide-border">
           {query.trim() && !loading && results.length === 0 && (
-            <div className="p-8 text-center text-foreground/40 text-xs">
+            <div className="p-8 text-center text-muted text-xs">
               No matching articles or videos found for &ldquo;{query}&rdquo;.
             </div>
           )}
 
           {!query.trim() && (
-            <div className="p-6 text-center text-foreground/40 text-xs">
+            <div className="p-6 text-center text-muted text-xs">
               Type keywords to search across titles, summaries, and transcripts.
             </div>
           )}
@@ -184,29 +184,29 @@ export default function CommandPalette() {
                 <div
                   className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
                     isVideo
-                      ? 'bg-red-500/10 text-red-500 border border-red-500/20'
-                      : 'bg-indigo-500/10 text-indigo-400 border border-indigo-500/20'
+                      ? 'bg-badge-video-bg text-badge-video-text border border-badge-video-text/20'
+                      : 'bg-badge-article-bg text-badge-article-text border border-badge-article-text/20'
                   }`}
                 >
                   {isVideo ? <PlayCircle className="w-4 h-4" /> : <FileText className="w-4 h-4" />}
                 </div>
 
                 <div className="flex-1 min-w-0">
-                  <p className="text-sm font-semibold text-foreground group-hover:text-indigo-400 transition-colors truncate">
+                  <p className="text-sm font-semibold text-foreground group-hover:text-accent transition-colors truncate">
                     {item.title}
                   </p>
                   <div className="flex items-center gap-2 mt-0.5">
                     <span
                       className={`text-[9px] font-bold uppercase tracking-wider ${
-                        isVideo ? 'text-red-500' : 'text-indigo-400'
+                        isVideo ? 'text-badge-video-text' : 'text-badge-article-text'
                       }`}
                     >
                       {isVideo ? 'Video' : 'Article'}
                     </span>
                     {item.reading_time ? (
                       <>
-                        <span className="text-foreground/30 text-[9px]">•</span>
-                        <span className="text-[10px] text-foreground/45 flex items-center gap-1">
+                        <span className="text-muted/60 text-[9px]">•</span>
+                        <span className="text-[10px] text-muted flex items-center gap-1">
                           <Clock className="w-3 h-3" />
                           {item.reading_time}m read
                         </span>

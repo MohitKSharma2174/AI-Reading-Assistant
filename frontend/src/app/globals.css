@@ -1,35 +1,198 @@
 @import "tailwindcss";
+@source not inline("sepia");
 
 :root {
-  --background: #0b0f19;
-  --foreground: #f1f5f9;
+  --background: #141312;
+  --foreground: #EDE8DF;
+  --sidebar: #1B1917;
+  --surface: #211F1C;
+  --input-bg: #211F1C;
+  --theme-track: #141312;
+  --theme-track-border: #2C2925;
+  --theme-active-bg: #262320;
+  --theme-active-border: #332F2B;
+  --theme-active-text: #EDE8DF;
+  --tag-bg: #262320;
+  --tag-border: #332F2B;
+  --nav-active-bg: #2B2119;
+  --nav-active-text: #E69F6B;
+  --border: #2C2925;
+  --accent: #DC8D54;
+  --accent-hover: #E69F6B;
+  --accent-foreground: #141312;
+  --text-body: #A8A095;
+  --text-muted: #7D756B;
+  --badge-video-bg: #30201A;
+  --badge-video-text: #E08660;
+  --badge-article-bg: #232622;
+  --badge-article-text: #9BB09E;
+  --backdrop: rgba(10, 9, 8, 0.78);
+  --danger-bg: rgba(239, 68, 68, 0.12);
+  --danger-border: rgba(239, 68, 68, 0.25);
+  --danger-text: #F87171;
+  --success-bg: rgba(52, 211, 153, 0.12);
+  --success-border: rgba(52, 211, 153, 0.25);
+  --success-text: #34D399;
+  --warning-bg: rgba(245, 158, 11, 0.12);
+  --warning-border: rgba(245, 158, 11, 0.25);
+  --warning-text: #FBBF24;
 }
 
 /* Theme Configurations */
 html.dark {
-  --background: #0b0f19;
-  --foreground: #f1f5f9;
+  --background: #141312;
+  --foreground: #EDE8DF;
+  --sidebar: #1B1917;
+  --surface: #211F1C;
+  --input-bg: #211F1C;
+  --theme-track: #141312;
+  --theme-track-border: #2C2925;
+  --theme-active-bg: #262320;
+  --theme-active-border: #332F2B;
+  --theme-active-text: #EDE8DF;
+  --tag-bg: #262320;
+  --tag-border: #332F2B;
+  --nav-active-bg: #2B2119;
+  --nav-active-text: #E69F6B;
+  --border: #2C2925;
+  --accent: #DC8D54;
+  --accent-hover: #E69F6B;
+  --accent-foreground: #141312;
+  --text-body: #A8A095;
+  --text-muted: #7D756B;
+  --badge-video-bg: #30201A;
+  --badge-video-text: #E08660;
+  --badge-article-bg: #232622;
+  --badge-article-text: #9BB09E;
+  --backdrop: rgba(10, 9, 8, 0.78);
+  --danger-bg: rgba(239, 68, 68, 0.12);
+  --danger-border: rgba(239, 68, 68, 0.25);
+  --danger-text: #F87171;
+  --success-bg: rgba(52, 211, 153, 0.12);
+  --success-border: rgba(52, 211, 153, 0.25);
+  --success-text: #34D399;
+  --warning-bg: rgba(245, 158, 11, 0.12);
+  --warning-border: rgba(245, 158, 11, 0.25);
+  --warning-text: #FBBF24;
 }
 
 html.sepia {
-  --background: #F5EFE6;
-  --foreground: #3B2F2F;
+  filter: none;
+  --tw-sepia: initial;
+  --background: #F6EFE0;
+  --foreground: #241A12;
+  --sidebar: #EFE5D1;
+  --surface: #F3EBDC;
+  --input-bg: #E4D7BE;
+  --theme-track: #E4D7BE;
+  --theme-track-border: #D8CBB3;
+  --theme-active-bg: #F7F1E4;
+  --theme-active-border: #D8CBB3;
+  --theme-active-text: #241A12;
+  --tag-bg: #E9DEC8;
+  --tag-border: #D8CBB3;
+  --nav-active-bg: #E2CBB0;
+  --nav-active-text: #A65A38;
+  --border: #D8CBB3;
+  --accent: #A65A38;
+  --accent-hover: #8F4A2C;
+  --accent-foreground: #F7F1E4;
+  --text-body: #4A3D31;
+  --text-muted: #7A6B5A;
+  --badge-video-bg: #EBD0BC;
+  --badge-video-text: #9A4B2A;
+  --badge-article-bg: #DFD7C8;
+  --badge-article-text: #5C5347;
+  --backdrop: rgba(36, 26, 18, 0.45);
+  --danger-bg: rgba(153, 27, 27, 0.09);
+  --danger-border: rgba(153, 27, 27, 0.22);
+  --danger-text: #991B1B;
+  --success-bg: rgba(22, 101, 52, 0.09);
+  --success-border: rgba(22, 101, 52, 0.22);
+  --success-text: #166534;
+  --warning-bg: rgba(146, 64, 14, 0.09);
+  --warning-border: rgba(146, 64, 14, 0.24);
+  --warning-text: #92400E;
 }
 
 html.light {
-  --background: #ffffff;
-  --foreground: #0f172a;
+  --background: #FAF9F5;
+  --foreground: #1C1917;
+  --sidebar: #F3F1EC;
+  --surface: #FFFFFF;
+  --input-bg: #EAE7DF;
+  --theme-track: #EAE7DF;
+  --theme-track-border: #E2DFD7;
+  --theme-active-bg: #FFFFFF;
+  --theme-active-border: #E2DFD7;
+  --theme-active-text: #1C1917;
+  --tag-bg: #EAE7DF;
+  --tag-border: #E2DFD7;
+  --nav-active-bg: #F2E4DC;
+  --nav-active-text: #B85430;
+  --border: #E2DFD7;
+  --accent: #B85430;
+  --accent-hover: #9E4424;
+  --accent-foreground: #FFFFFF;
+  --text-body: #524E4A;
+  --text-muted: #7D7770;
+  --badge-video-bg: #F7E3DA;
+  --badge-video-text: #B85430;
+  --badge-article-bg: #EAECE8;
+  --badge-article-text: #4A554E;
+  --backdrop: rgba(28, 25, 23, 0.45);
+  --danger-bg: rgba(185, 28, 28, 0.08);
+  --danger-border: rgba(185, 28, 28, 0.22);
+  --danger-text: #B91C1C;
+  --success-bg: rgba(21, 128, 61, 0.09);
+  --success-border: rgba(21, 128, 61, 0.22);
+  --success-text: #15803D;
+  --warning-bg: rgba(180, 83, 9, 0.09);
+  --warning-border: rgba(180, 83, 9, 0.24);
+  --warning-text: #B45309;
 }
 
 @theme {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
+  --color-sidebar: var(--sidebar);
+  --color-surface: var(--surface);
+  --color-input-bg: var(--input-bg);
+  --color-theme-track: var(--theme-track);
+  --color-theme-track-border: var(--theme-track-border);
+  --color-theme-active-bg: var(--theme-active-bg);
+  --color-theme-active-border: var(--theme-active-border);
+  --color-theme-active-text: var(--theme-active-text);
+  --color-tag-bg: var(--tag-bg);
+  --color-tag-border: var(--tag-border);
+  --color-nav-active-bg: var(--nav-active-bg);
+  --color-nav-active-text: var(--nav-active-text);
+  --color-border: var(--border);
+  --color-accent: var(--accent);
+  --color-accent-hover: var(--accent-hover);
+  --color-accent-foreground: var(--accent-foreground);
+  --color-body: var(--text-body);
+  --color-muted: var(--text-muted);
+  --color-badge-video-bg: var(--badge-video-bg);
+  --color-badge-video-text: var(--badge-video-text);
+  --color-badge-article-bg: var(--badge-article-bg);
+  --color-badge-article-text: var(--badge-article-text);
+  --color-backdrop: var(--backdrop);
+  --color-danger-bg: var(--danger-bg);
+  --color-danger-border: var(--danger-border);
+  --color-danger-text: var(--danger-text);
+  --color-success-bg: var(--success-bg);
+  --color-success-border: var(--success-border);
+  --color-success-text: var(--success-text);
+  --color-warning-bg: var(--warning-bg);
+  --color-warning-border: var(--warning-border);
+  --color-warning-text: var(--warning-text);
   --font-sans: var(--font-geist-sans);
   --font-mono: var(--font-geist-mono);
   
   /* Custom Editorial Colors */
-  --color-sepia-bg: #F5EFE6;
-  --color-sepia-text: #3B2F2F;
+  --color-sepia-bg: #F6EFE0;
+  --color-sepia-text: #241A12;
 }
 
 html {

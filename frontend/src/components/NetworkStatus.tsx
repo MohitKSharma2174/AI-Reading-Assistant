@@ -24,18 +24,18 @@ export default function NetworkStatus() {
 
   if (isOnline) {
     return (
-      <div className="flex items-center gap-1.5 px-3 py-1 bg-slate-900 border border-slate-800 text-[11px] text-slate-300 font-semibold rounded-full select-none shadow-sm hover:border-slate-700/80 transition-colors">
-        <Wifi className="w-3.5 h-3.5 text-emerald-400" />
-        <span className="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+      <div className="flex items-center gap-1.5 px-3 py-1 bg-surface border border-border text-[11px] text-body font-semibold rounded-full select-none shadow-sm hover:border-muted transition-colors">
+        <Wifi className="w-3.5 h-3.5 text-success-text" />
+        <span className="w-1.5 h-1.5 rounded-full bg-success-text animate-pulse"></span>
         <span>Online</span>
       </div>
     );
   }
 
   return (
-    <div className="flex items-center gap-1.5 px-3 py-1 bg-amber-950/20 border border-amber-900/50 text-[11px] text-amber-300 font-semibold rounded-full select-none shadow-sm animate-pulse">
-      <WifiOff className="w-3.5 h-3.5 text-amber-400" />
-      <span className="w-1.5 h-1.5 rounded-full bg-amber-500"></span>
+    <div className="flex items-center gap-1.5 px-3 py-1 bg-warning-bg border border-warning-border text-[11px] text-warning-text font-semibold rounded-full select-none shadow-sm animate-pulse">
+      <WifiOff className="w-3.5 h-3.5 text-warning-text" />
+      <span className="w-1.5 h-1.5 rounded-full bg-warning-text"></span>
       <span>Offline Mode</span>
     </div>
   );
