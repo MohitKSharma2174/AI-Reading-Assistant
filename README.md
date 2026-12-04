@@ -2,152 +2,67 @@
 
 # AARC — Anything Anywhere Reading Companion
 
-Distraction-free editorial reading for web articles and YouTube transcripts, paired with AI-assisted summaries, inline jargon explanations, and native audio playback.
+Distraction-free editorial reading for web articles and YouTube transcripts, powered by multi-model AI failover and native audio playback.
 
 [![Next.js](https://img.shields.io/badge/Next.js-16.2-000000?style=flat-square&logo=nextdotjs&logoColor=white)](https://nextjs.org/)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5-3178C6?style=flat-square&logo=typescript&logoColor=white)](https://www.typescriptlang.org/)
 [![FastAPI](https://img.shields.io/badge/FastAPI-0.109-009688?style=flat-square&logo=fastapi&logoColor=white)](https://fastapi.tiangolo.com/)
 [![PostgreSQL](https://img.shields.io/badge/PostgreSQL-15-4169E1?style=flat-square&logo=postgresql&logoColor=white)](https://www.postgresql.org/)
 [![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)](https://tailwindcss.com/)
-[![Groq](https://img.shields.io/badge/Groq-LLM_Pipeline-F55036?style=flat-square)](https://groq.com/)
 
-[Live App](https://ai-reading-assistant-rust.vercel.app) · [Backend API Docs](https://ai-reading-assistant-tbt9.onrender.com/docs)
+[Live Demo](https://ai-reading-assistant-rust.vercel.app) · [API Docs](https://ai-reading-assistant-tbt9.onrender.com/docs) · **[GitHub Wiki (Full Docs)](https://github.com/MohitKSharma2174/AI-Reading-Assistant/wiki)**
 
 <!-- Add screenshot: docs/assets/aarc-preview.png -->
 
 </div>
 
----
-
-## Core Capabilities
-
-- **Dual-Engine Ingestion:** Extracts clean prose from web articles (`BeautifulSoup` with optional `ScraperAPI` proxy support) and spoken transcripts from YouTube videos (`youtube-transcript-api` with oEmbed title lookup and 6-segment paragraph grouping). Automatically computes reading time, applies 40,000-character truncation prior to Groq summarization, and normalizes topic tags to lowercase.
-- **Editorial Reading Canvas:** Pairs sans-serif and editorial serif typefaces (`Geist` / serif reader mode) across Light, Sepia, and Dark themes. Supports incremental font sizing, adjustable line spacing and character tracking, and collapsible Focus Mode sidebars in `/article/[id]`.
-- **Active Comprehension Tools:**
-  - **Magic Tooltip:** Highlight any term or short sentence (up to 200 characters) for an inline definition or plain-English ELI5 explanation, with one-click saving to the **Vocabulary Vault** (`/vocabulary`).
-  - **Article AI Companion:** Highlight-aware passage summarization, grounded article Q&A chat, and multi-color persistent annotations (`yellow`, `pink`, `green`, `blue`).
-  - **Global Command Palette (`Ctrl+K` / `Cmd+K`):** Debounced full-text search across article titles, clean content, and AI summary bullet points.
-  - **Native Audio Player:** Browser `SpeechSynthesis` playback with `0.75x`–`2x` speed switching, auto-scrolling karaoke word tracking, and unmount cleanup.
-- **Strict Auth & PWA Resilience:** Cleanly isolates the `/` landing page and `/login` auth flow from the authenticated workspace (`/dashboard`, `/article/[id]`, `/vocabulary`), backed by a network-first Service Worker (`aarc-cache-v2`) that bypasses `/api/` routes, Next.js `_rsc` payloads, `/manifest.json`, and cross-origin traffic.
+> [!NOTE]
+> Looking for the architecture deep-dive, multi-model AI router details, complete 3-theme color token tables, or deployment & keep-alive setup? Visit the **[AARC GitHub Wiki](https://github.com/MohitKSharma2174/AI-Reading-Assistant/wiki)** (mirrored locally in [`docs/wiki/`](docs/wiki/Home.md)).
 
 ---
 
-## System Architecture
+## Overview
 
-```mermaid
-flowchart LR
-    Browser["Browser: Next.js App Router + SW aarc-cache-v2"]
-    Proxy["Next.js API Proxy Routes: Auth Header + 401/403 Forwarding"]
-    Cors["FastAPI Outermost CORSMiddleware"]
-    Auth["JWT Auth + Multi-Tenant Routers"]
-    DB[("PostgreSQL: SQLAlchemy + Alembic")]
-    Groq["Groq LLM Engine"]
-    Extract["YouTube Transcript API + Web Extractor"]
-
-    Browser -->|"Static Assets + Navigations"| Browser
-    Browser -->|"Same-Origin Fallback with Bearer JWT"| Proxy
-    Browser -->|"Direct Preflight + API Calls"| Cors
-    Proxy -->|"Forwarded Authorization Header"| Cors
-    Cors --> Auth
-    Auth -->|"Scoped by user_id"| DB
-    Auth -->|"Truncated Prompts"| Groq
-    Auth -->|"Web URL + Video ID"| Extract
-```
+AARC (Anything Anywhere Reading Companion) strips away ads, popups, and visual clutter from web articles and long-form YouTube videos into a calm, editorial reading workspace. It pairs customizable typography and theming with on-demand AI summaries, inline jargon definitions, a personal Vocabulary Vault, and browser-native word-tracking Read-Aloud audio.
 
 ---
 
-## Engineering & Security Highlights
+## Major Highlights
 
-- **Multi-Tenant Data Isolation:** All article, highlight, vocabulary, and `/api/search` queries filter strictly by `user_id == current_user.id`, blocking cross-tenant reads, edits, and deletions with `404` responses and returning `409 Conflict` on cross-account URL collisions.
-- **Proxy Auth Hardening:** Client helpers attach `Authorization: Bearer <token>` headers while Next.js API route handlers (`/api/search`, `/api/explain-text`, `/api/vocabulary`) forward incoming credentials and propagate `401`/`403` statuses fail-fast instead of masking auth errors.
-- **Middleware & CORS Hardening:** `CORSMiddleware` is registered last in `backend/main.py`—making it the outermost ASGI middleware—to intercept `OPTIONS` preflights cleanly for production, localhost, `CORS_ORIGINS` / `ALLOWED_ORIGINS` / `FRONTEND_URL`, and Vercel preview deployments via `allow_origin_regex`.
-- **Resilient AI Pipeline:** Ingestion and passage endpoints clamp prompt payloads (`40,000` characters for article summarization/tagging; `2,000`–`3,000` characters for Q&A, passage summaries, and explanations), log structured exceptions with `logger.exception`, read `GROQ_MODEL` dynamically, and degrade gracefully to static/mock fallbacks on rate limits or missing keys.
-- **Schema & Code Hygiene:** Versioned, idempotent Alembic migrations (`46de59b9571c`) inspect existing tables and columns before applying changes, paired with strict TypeScript (`tsc --noEmit`) and zero-error/zero-warning ESLint enforcement across `frontend/src`.
+- **Web & YouTube Ingestion:** Extracts clean prose from web URLs (`BeautifulSoup` + optional `ScraperAPI`) and spoken transcripts from YouTube videos (`youtube-transcript-api`), automatically calculating reading time and generating topic tags.
+- **Multi-Model AI Failover Router:** Routes summarization, Q&A, tagging, and term explanations across Groq (`openai/gpt-oss-120b`, `openai/gpt-oss-20b`, `qwen/qwen3.8-27b`), Mistral AI, and OpenRouter with provider-aware prompt trimming (~20k chars on Groq/OpenRouter) and graceful fallback.
+- **Editorial 3-Theme Reader:** Supports **Light** ("Editorial Paper"), **Sepia** ("Warm Parchment"), and **Dark** ("Obsidian & Warm Amber") themes—defaulting new users to Light and locking the landing page (`/`) to Light without overwriting saved preferences.
+- **Interactive Reading Assistant & Read-Aloud:** Features a collapsible Focus Mode AI sidebar triggered by a custom Round-Glasses companion, an inline Magic Tooltip (`<= 200` chars) backed by a Vocabulary Vault, and race-free Web Speech TTS (`0.75x`–`2x` speed, Pause/Resume, Stop, Restart, and word tracking).
+- **Zero-Cost (₹0) Full-Stack Architecture:** Built on Next.js (Vercel), FastAPI + PostgreSQL/SQLite (Render), browser-native SpeechSynthesis, and a lightweight `/health` keep-alive endpoint.
 
 ---
 
 ## Tech Stack
 
-| Layer | Technologies | Purpose |
-| :--- | :--- | :--- |
-| **Frontend** | Next.js `16.2.11`, React `19.2.4`, TypeScript `5`, Tailwind CSS `4` | App Router UI, SSR/CSR shell, responsive editorial theming |
-| **Motion & Icons** | Framer Motion `14.9`, Lucide React `1.28` | Hero animations and iconography |
-| **Backend API** | FastAPI `0.109.0`, Uvicorn `0.25.0`, Pydantic `2.5.3` | Async REST API, request validation, OpenAPI docs |
-| **Database & ORM** | PostgreSQL `15`, SQLAlchemy `2.0.25`, Alembic `1.13.0` | Relational persistence, WAL-ready SQLite fallback, migrations |
-| **Authentication** | PyJWT `2.13.0`, Passlib `1.7.4`, Bcrypt `4.0.1` | Stateless JWT Bearer auth and password hashing |
-| **AI & Extraction** | Groq `1.6.0`, LangChain Groq `0.1.10`, `youtube-transcript-api` `1.2.4`, BeautifulSoup4 `4.15.0`, HTTPX `0.28.1` | LLM summarization, ELI5 explanations, web & YouTube parsing |
+| Layer | Technologies |
+| :--- | :--- |
+| **Frontend** | Next.js `16.2.11`, React `19.2.4`, TypeScript `5`, Tailwind CSS `4`, Framer Motion, Lucide React |
+| **Backend** | FastAPI `0.109`, Uvicorn, SQLAlchemy `2.0`, Alembic, PyJWT, BeautifulSoup4, `youtube-transcript-api` |
+| **AI Routing** | OpenAI-compatible HTTP router via Groq, Mistral AI, and OpenRouter (with built-in mock fallback) |
+| **Hosting** | Vercel (Frontend) + Render (Backend & PostgreSQL) |
 
 ---
 
-## Repository Structure
-
-```text
-.
-├── backend/
-│   ├── alembic/                 # Alembic environment & versioned migrations
-│   ├── api/routes/              # FastAPI routers (auth, articles, highlights, vocabulary, ai)
-│   ├── core/                    # Database session lifecycle, JWT security, auth dependencies
-│   ├── models/                  # SQLAlchemy ORM models & Pydantic request/response schemas
-│   ├── services/                # Web/YouTube extractors and Groq LLM service layer
-│   ├── main.py                  # FastAPI entrypoint, outermost CORSMiddleware, /api/search
-│   └── requirements.txt         # Python dependencies
-├── frontend/
-│   ├── public/                  # PWA manifest.json, icon.svg, Service Worker (sw.js)
-│   ├── src/
-│   │   ├── app/                 # App Router pages (/, /login, /dashboard, /article/[id], /vocabulary) & API proxies
-│   │   ├── components/          # Sidebar, AudioPlayer, CommandPalette, TypographyToolbar, HeroAnimator, UrlInputBar
-│   │   ├── context/             # AuthContext session state provider
-│   │   └── lib/                 # Typed API client (api.ts) and ThemeContext
-│   ├── next.config.ts           # Backend rewrite configuration
-│   └── package.json             # Node dependencies & scripts
-└── docker-compose.yml           # Local PostgreSQL 15 container definition
-```
-
----
-
-## API Reference (Summary)
-
-All routes below are mounted under `/api/v1` (with `/api` aliases configured in `backend/main.py`).
-
-| Method | Endpoint | Auth Required | Purpose |
-| :--- | :--- | :--- | :--- |
-| `POST` | `/api/v1/auth/signup` | No | Register a new user account |
-| `POST` | `/api/v1/auth/login` | No | Authenticate (form-data or JSON) and return a JWT Bearer token |
-| `GET` | `/api/v1/auth/me` | Yes | Fetch the current authenticated user profile |
-| `POST` | `/api/v1/articles/ingest` | Yes | Ingest a web URL or YouTube video, generate summary & lowercase tags |
-| `GET` | `/api/v1/articles/` | Yes | List the authenticated user's articles (optional case-insensitive `?tag=` filter) |
-| `GET` | `/api/v1/articles/{article_id}` | Yes | Retrieve article details, clean content, summary, and tags |
-| `DELETE` | `/api/v1/articles/{article_id}` | Yes | Delete an article owned by the current user |
-| `POST` | `/api/v1/articles/{article_id}/ask` | Yes | Ask contextual questions grounded in an article or passage |
-| `POST` | `/api/v1/articles/{article_id}/summarize_passage` | Yes | Summarize a highlighted passage from an owned article |
-| `GET` | `/api/v1/articles/{article_id}/highlights` | Yes | Fetch highlights and notes for an owned article |
-| `POST` | `/api/v1/articles/{article_id}/highlights` | Yes | Create a color-coded highlight and optional note |
-| `DELETE` | `/api/v1/highlights/{highlight_id}` | Yes | Delete a highlight belonging to an owned article |
-| `POST` | `/api/v1/explain-text` | Yes | Define a term (`<= 3` words) or generate an ELI5 explanation (`> 3` words) |
-| `GET` | `/api/v1/vocabulary` | Yes | List saved vocabulary entries for the current user |
-| `POST` | `/api/v1/vocabulary` | Yes | Save a new vocabulary term and definition |
-| `DELETE` | `/api/v1/vocabulary/{vocab_id}` | Yes | Delete a saved vocabulary entry owned by the current user |
-| `GET` | `/api/search` | Yes | Global search across the user's titles, content, and summary bullets |
-| `GET` | `/health` | No | Backend health check |
-
----
-
-## Local Development Setup
+## Local Setup & Usage
 
 ### Prerequisites
 
 - **Node.js** 18+ and npm
-- **Python** 3.11 (`3.11.9` specified in `.python-version`)
-- **PostgreSQL** 15 (via Docker Compose or local installation)
-- **Groq API Key** (optional for mock mode; required for live AI features)
+- **Python** 3.11 (`3.11.9` in `.python-version`)
+- **PostgreSQL** 15+ (via Docker Compose or local install; SQLite is also supported for quick local runs)
 
-### 1. Start PostgreSQL
+### 1. Clone the Repository
 
 ```bash
-docker compose up -d
+git clone https://github.com/MohitKSharma2174/AI-Reading-Assistant.git
+cd AI-Reading-Assistant
 ```
 
-### 2. Backend Setup
+### 2. Configure & Start the Backend
 
 ```bash
 cd backend
@@ -161,29 +76,37 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-Create `backend/.env` with the following variables:
+Start PostgreSQL (optional if using SQLite):
 
-| Variable | Required | Default / Example | Description |
-| :--- | :--- | :--- | :--- |
-| `DATABASE_URL` | Yes | `postgresql://postgres:password@localhost:5432/ai_reader` | PostgreSQL (or SQLite) connection string |
-| `SECRET_KEY` | Yes (Prod) | `replace-with-a-secure-random-secret` | Secret key used to sign JWT access tokens |
-| `ALGORITHM` | No | `HS256` | JWT signing algorithm |
-| `ACCESS_TOKEN_EXPIRE_MINUTES` | No | `1440` | Token lifetime in minutes |
-| `GROQ_API_KEY` | No | `gsk_your_groq_api_key_here` | Enables live Groq LLM calls (mock engine used if omitted) |
-| `GROQ_MODEL` | No | `llama-3.1-8b-instant` | Primary Groq model identifier |
-| `SCRAPER_API_KEY` | No | `your_scraperapi_key_here` | Optional proxy key for bypassing anti-bot `403` blocks |
-| `CORS_ORIGINS` | No | `http://localhost:3000` | Comma-separated extra allowed CORS origins (also checks `ALLOWED_ORIGINS` / `FRONTEND_URL`) |
+```bash
+docker compose up -d
+```
 
-Apply migrations and start the FastAPI server:
+Create `backend/.env`:
+
+```env
+DATABASE_URL=postgresql://postgres:password@localhost:5432/ai_reader
+SECRET_KEY=replace-with-a-secure-random-secret
+GROQ_API_KEY=gsk_your_groq_api_key_here
+# Optional additional failover / proxy keys:
+# MISTRAL_API_KEY=
+# OPENROUTER_API_KEY=
+# SCRAPER_API_KEY=
+# CORS_ORIGINS=http://localhost:3000
+```
+
+> If no AI provider key is set, AARC automatically runs in mock AI fallback mode so you can still test the full UI locally.
+
+Apply migrations and start FastAPI:
 
 ```bash
 alembic upgrade head
 uvicorn main:app --reload --port 8000
 ```
 
-Swagger documentation will be available at `http://localhost:8000/docs`.
+### 3. Configure & Start the Frontend
 
-### 3. Frontend Setup
+In a new terminal:
 
 ```bash
 cd frontend
@@ -192,12 +115,12 @@ npm install
 
 Create `frontend/.env.local`:
 
-| Variable | Required | Default / Example | Description |
-| :--- | :--- | :--- | :--- |
-| `NEXT_PUBLIC_API_URL` | No | `http://127.0.0.1:8000/api/v1` | Canonical FastAPI base URL used by browser API calls |
-| `BACKEND_URL` | No | `http://127.0.0.1:8000` | Server-side origin used by Next.js rewrites and `/api/*` proxy routes |
+```env
+NEXT_PUBLIC_API_URL=http://127.0.0.1:8000/api/v1
+BACKEND_URL=http://127.0.0.1:8000
+```
 
-Start the development server:
+Start Next.js:
 
 ```bash
 npm run dev
@@ -205,18 +128,27 @@ npm run dev
 
 Open `http://localhost:3000` in your browser.
 
+### Quick Usage
+
+1. Click **Start Reading** on `/` to create an account or sign in at `/login`.
+2. Click **Ingest Link** in `/dashboard` and paste any web article URL or YouTube video link.
+3. Open any item to read in Focus Mode—switch between **Light / Sepia / Dark** themes, adjust typography, or press **Play** on the sticky **Read Aloud** bar.
+4. Highlight any unfamiliar term for an instant **Magic Tooltip** explanation (save to `/vocabulary`), or click the **Round-Glasses Reading Assistant** in the bottom-right corner to chat with the AI companion.
+
 ---
 
-## Production Deployment
+## Full Documentation (Wiki)
 
-AARC deploys as a decoupled frontend and backend:
+Detailed guides, architecture diagrams, and design specifications live in [`docs/wiki/`](docs/wiki/Home.md) and on the [GitHub Wiki](https://github.com/MohitKSharma2174/AI-Reading-Assistant/wiki):
 
-- **Frontend (Vercel):** Set `NEXT_PUBLIC_API_URL` (for example, `https://your-backend.onrender.com/api/v1`) and `BACKEND_URL` (for example, `https://your-backend.onrender.com`). The manifest uses `crossOrigin="use-credentials"` and `sw.js` (`aarc-cache-v2`) bypasses API and cross-origin routes to avoid preview SSO/CORS conflicts.
-- **Backend & Database (Render):** Set `DATABASE_URL`, a strong `SECRET_KEY`, `GROQ_API_KEY`, `GROQ_MODEL`, and `FRONTEND_URL` / `CORS_ORIGINS` for your production frontend origin (Vercel preview subdomains matching `^https://ai-reading-assistant.*\.vercel\.app$` are also permitted automatically). Run `alembic upgrade head` prior to starting `uvicorn main:app --host 0.0.0.0 --port $PORT`.
+- **[Home](docs/wiki/Home.md)** — Project overview, vision, and Wiki navigation ([GitHub Wiki](https://github.com/MohitKSharma2174/AI-Reading-Assistant/wiki)).
+- **[Features & UX](docs/wiki/Features-and-UX.md)** — Library Feed, Focus Mode, Round-Glasses Reading Assistant, Magic Tooltip, Vocabulary Vault, Read-Aloud TTS, and `Ctrl+K` search ([GitHub Wiki](https://github.com/MohitKSharma2174/AI-Reading-Assistant/wiki/Features-and-UX)).
+- **[Architecture & AI Router](docs/wiki/Architecture-and-AI-Router.md)** — System architecture, REST API endpoints, multi-provider Groq/Mistral/OpenRouter failover, prompt trimming, and DB lifecycle ([GitHub Wiki](https://github.com/MohitKSharma2174/AI-Reading-Assistant/wiki/Architecture-and-AI-Router)).
+- **[Design System & Themes](docs/wiki/Design-System-and-Themes.md)** — Full Light, Sepia, and Dark hex token tables, Tailwind v4 setup, theme persistence, and landing-page Light lock ([GitHub Wiki](https://github.com/MohitKSharma2174/AI-Reading-Assistant/wiki/Design-System-and-Themes)).
+- **[Deployment & Zero-Cost Ops](docs/wiki/Deployment-and-Zero-Cost-Ops.md)** — Vercel + Render deployment guide, environment variables, PWA Service Worker behavior, and 10-minute `/health` keep-alive setup ([GitHub Wiki](https://github.com/MohitKSharma2174/AI-Reading-Assistant/wiki/Deployment-and-Zero-Cost-Ops)).
 
 ---
 
 ## Author
 
-**Mohit Kumar Sharma**  
-[GitHub](https://github.com/MohitKSharma2174) · [LinkedIn](https://www.linkedin.com/in/mohitksharma2174/)
+**Mohit Kumar Sharma** · [GitHub](https://github.com/MohitKSharma2174) · [LinkedIn](https://www.linkedin.com/in/mohitksharma2174/)
