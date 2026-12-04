@@ -139,13 +139,13 @@ Open `http://localhost:3000` in your browser.
 
 ## Full Documentation (Wiki)
 
-Detailed guides, architecture diagrams, and design specifications live in [`docs/wiki/`](docs/wiki/Home.md) and on the [GitHub Wiki](https://github.com/MohitKSharma2174/AI-Reading-Assistant/wiki):
+Detailed guides, architecture diagrams, and design specifications live in Wiki and on the [GitHub Wiki](https://github.com/MohitKSharma2174/AI-Reading-Assistant/wiki):
 
-- **[Home](docs/wiki/Home.md)** — Project overview, vision, and Wiki navigation ([GitHub Wiki](https://github.com/MohitKSharma2174/AI-Reading-Assistant/wiki)).
-- **[Features & UX](docs/wiki/Features-and-UX.md)** — Library Feed, Focus Mode, Round-Glasses Reading Assistant, Magic Tooltip, Vocabulary Vault, Read-Aloud TTS, and `Ctrl+K` search ([GitHub Wiki](https://github.com/MohitKSharma2174/AI-Reading-Assistant/wiki/Features-and-UX)).
-- **[Architecture & AI Router](docs/wiki/Architecture-and-AI-Router.md)** — System architecture, REST API endpoints, multi-provider Groq/Mistral/OpenRouter failover, prompt trimming, and DB lifecycle ([GitHub Wiki](https://github.com/MohitKSharma2174/AI-Reading-Assistant/wiki/Architecture-and-AI-Router)).
-- **[Design System & Themes](docs/wiki/Design-System-and-Themes.md)** — Full Light, Sepia, and Dark hex token tables, Tailwind v4 setup, theme persistence, and landing-page Light lock ([GitHub Wiki](https://github.com/MohitKSharma2174/AI-Reading-Assistant/wiki/Design-System-and-Themes)).
-- **[Deployment & Zero-Cost Ops](docs/wiki/Deployment-and-Zero-Cost-Ops.md)** — Vercel + Render deployment guide, environment variables, PWA Service Worker behavior, and 10-minute `/health` keep-alive setup ([GitHub Wiki](https://github.com/MohitKSharma2174/AI-Reading-Assistant/wiki/Deployment-and-Zero-Cost-Ops)).
+- **[Home]** — Project overview, vision, and Wiki navigation ([GitHub Wiki](https://github.com/MohitKSharma2174/AI-Reading-Assistant/wiki)).
+- **[Features & UX]** — Library Feed, Focus Mode, Round-Glasses Reading Assistant, Magic Tooltip, Vocabulary Vault, Read-Aloud TTS, and `Ctrl+K` search ([GitHub Wiki](https://github.com/MohitKSharma2174/AI-Reading-Assistant/wiki/Features-&-UX)).
+- **[Architecture & AI Router]** — System architecture, REST API endpoints, multi-provider Groq/Mistral/OpenRouter failover, prompt trimming, and DB lifecycle ([GitHub Wiki](https://github.com/MohitKSharma2174/AI-Reading-Assistant/wiki/Architecture-&-AI-Router)).
+- **[Design System & Themes]** — Full Light, Sepia, and Dark hex token tables, Tailwind v4 setup, theme persistence, and landing-page Light lock ([GitHub Wiki](https://github.com/MohitKSharma2174/AI-Reading-Assistant/wiki/Design-System-&-Themes)).
+- **[Deployment & Zero-Cost Ops]** — Vercel + Render deployment guide, environment variables, PWA Service Worker behavior, and 10-minute `/health` keep-alive setup ([GitHub Wiki](https://github.com/MohitKSharma2174/AI-Reading-Assistant/wiki/Deployment-&-Zero%E2%80%90Cost-Ops)).
 
 ---
 
