@@ -14,6 +14,7 @@ const geistMono = Geist_Mono({
 
 import { ThemeProvider } from "../lib/ThemeContext";
 import { AuthProvider } from "../context/AuthContext";
+import { ToastProvider } from "../context/ToastContext";
 import CommandPalette from "../components/CommandPalette";
 
 export const viewport: Viewport = {
@@ -71,8 +72,10 @@ export default function RootLayout({
       <body className="min-h-full flex flex-col" suppressHydrationWarning>
         <ThemeProvider>
           <AuthProvider>
-            {children}
-            <CommandPalette />
+            <ToastProvider>
+              {children}
+              <CommandPalette />
+            </ToastProvider>
           </AuthProvider>
         </ThemeProvider>
         

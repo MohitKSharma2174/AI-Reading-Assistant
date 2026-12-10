@@ -4,17 +4,22 @@ import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { 
   Clock, Tag as TagIcon, Trash2, BookOpen, AlertCircle, RefreshCw, 
-  ChevronRight, Sparkles, X, Globe, BarChart2, PlayCircle, FileText
+  ChevronRight, Sparkles, X, Globe, BarChart2, PlayCircle, FileText, Link2
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { getArticles, deleteArticle, getToken, Article } from '../../lib/api';
 import UrlInputBar from '../../components/UrlInputBar';
 import Sidebar from '../../components/Sidebar';
+import PageFlipLoader from '../../components/PageFlipLoader';
+import DashboardSkeleton from '../../components/DashboardSkeleton';
+import ConfirmDialog from '../../components/ConfirmDialog';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 
 export default function LibraryPage() {
   const router = useRouter();
   const { isAuthenticated, loading: authLoading } = useAuth();
+  const { toast } = useToast();
 
   const [articles, setArticles] = useState<Article[]>([]);
   const [tagsList, setTagsList] = useState<string[]>([]);
@@ -25,6 +30,23 @@ export default function LibraryPage() {
   
   // Ingest Modal state
   const [isIngestOpen, setIsIngestOpen] = useState(false);
+
+  // Delete confirmation dialog state
+  const [deleteTarget, setDeleteTarget] = useState<Article | null>(null);
+  const [deleting, setDeleting] = useState(false);
+
+  // Esc closes Ingest modal cleanly
+  useEffect(() => {
+    if (!isIngestOpen || deleteTarget) return;
+    const handleKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        e.preventDefault();
+        setIsIngestOpen(false);
+      }
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [isIngestOpen, deleteTarget]);
 
   // Protect Route: Redirect to /login if unauthenticated
   useEffect(() => {
@@ -96,22 +118,44 @@ export default function LibraryPage() {
     setSelectedTag(tag);
   };
 
-  const handleDelete = async (id: number, e: React.MouseEvent) => {
+  const requestDelete = (article: Article, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
-    if (!confirm('Remove this article from your library?')) return;
+    setDeleteTarget(article);
+  };
+
+  const confirmDeleteArticle = async () => {
+    if (!deleteTarget) return;
+    const target = deleteTarget;
+    setDeleting(true);
 
     try {
-      await deleteArticle(id);
-      setArticles((prev) => prev.filter((a) => a.id !== id));
-      const remaining = articles.filter((a) => a.id !== id);
+      await deleteArticle(target.id);
+      const remaining = articles.filter((a) => a.id !== target.id);
+      setArticles(remaining);
       const tags = new Set<string>();
       remaining.forEach((art) => {
         art.tags.forEach((t) => tags.add(t.name));
       });
       setTagsList(Array.from(tags));
+      setDeleteTarget(null);
+      const label = target.media_type === 'video' ? 'video' : 'article';
+      toast.success(`Removed ${label} from your library.`);
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Failed to delete article.');
+      toast.error(err instanceof Error ? err.message : 'Failed to delete article.');
+    } finally {
+      setDeleting(false);
+    }
+  };
+
+  const handleCopyArticleLink = async (url: string, e: React.MouseEvent) => {
+    e.preventDefault();
+    e.stopPropagation();
+    try {
+      await navigator.clipboard.writeText(url);
+      toast.success('Link copied to clipboard.');
+    } catch {
+      toast.error('Could not copy link to clipboard.');
     }
   };
 
@@ -125,17 +169,14 @@ export default function LibraryPage() {
 
   if (authLoading || !isAuthenticated) {
     return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center gap-3 font-sans transition-colors duration-300">
-        <RefreshCw className="w-7 h-7 text-accent animate-spin" />
-        <p className="text-muted text-xs font-bold uppercase tracking-widest">
-          Verifying session...
-        </p>
+      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center gap-3 font-sans transition-colors duration-200">
+        <PageFlipLoader size="lg" text="Verifying session..." />
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen bg-background text-foreground font-sans transition-colors duration-300 overflow-hidden">
+    <div className="flex h-screen bg-background text-foreground font-sans transition-colors duration-200 overflow-hidden">
       
       {/* 1. LEFT SIDEBAR */}
       <Sidebar onIngestClick={() => setIsIngestOpen(true)} onSelectTag={handleSelectTag} />
@@ -229,12 +270,7 @@ export default function LibraryPage() {
 
           {/* Loading Feed */}
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-24 gap-3">
-              <RefreshCw className="w-6 h-6 text-accent animate-spin" />
-              <p className="text-muted text-xs font-bold uppercase tracking-widest">
-                Fetching Columns...
-              </p>
-            </div>
+            <DashboardSkeleton count={4} />
           ) : filteredItems.length === 0 ? (
             /* Empty Feed */
             <div className="flex flex-col items-center justify-center py-20 text-center border border-dashed border-border rounded-2xl p-8 max-w-md mx-auto mt-6">
@@ -262,48 +298,68 @@ export default function LibraryPage() {
               )}
             </div>
           ) : (
-            /* Articles list in center canvas */
-            <div className="flex flex-col">
+            /* Uniform Hover-Highlighted Cards in center canvas */
+            <div className="flex flex-col gap-3">
               {filteredItems.map((article) => {
                 const isVideo = article.media_type === 'video';
+                const summaryPreview =
+                  article.summary && article.summary.bullet_points.length > 0
+                    ? article.summary.bullet_points.slice(0, 2).join(' · ')
+                    : null;
+                const visibleTags = article.tags.slice(0, 3);
+                const extraTagCount = Math.max(0, article.tags.length - 3);
+
                 return (
                   <Link
                     key={article.id}
                     href={`/article/${article.id}`}
-                    className="group flex flex-col py-8 border-b border-border hover:border-accent/40 transition-all duration-200 relative gap-3.5"
+                    className="group flex flex-col justify-between gap-3.5 p-5 sm:p-6 rounded-2xl bg-transparent border border-border/55 hover:bg-[var(--bg-card)] hover:border-[var(--accent-brand)]/45 hover:shadow-sm transition-[background-color,border-color,box-shadow] duration-200 relative"
                   >
-                    <div className="flex items-baseline justify-between">
-                      {/* Media Type Badge & Time */}
-                      <div className="flex items-center gap-2.5">
+                    {/* Row 1: Media Type Badge, Reading Time & Hover Actions */}
+                    <div className="flex items-center justify-between gap-3 h-6">
+                      <div className="flex items-center gap-2.5 min-w-0">
                         {isVideo ? (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-badge-video-bg text-badge-video-text border border-badge-video-text/20">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-badge-video-bg text-badge-video-text border border-badge-video-text/20 shrink-0">
                             <PlayCircle className="w-3 h-3" />
                             Video
                           </span>
                         ) : (
-                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-badge-article-bg text-badge-article-text border border-badge-article-text/20">
+                          <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-badge-article-bg text-badge-article-text border border-badge-article-text/20 shrink-0">
                             <FileText className="w-3 h-3" />
                             Article
                           </span>
                         )}
 
-                        <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted uppercase tracking-widest">
-                          <Clock className="w-3 h-3 text-accent/80" />
+                        <div className="flex items-center gap-1.5 text-[10px] font-bold text-muted uppercase tracking-widest truncate">
+                          <Clock className="w-3 h-3 text-accent/80 shrink-0" />
                           <span>{article.reading_time ? `${article.reading_time} MIN READ` : '1 MIN READ'}</span>
                         </div>
                       </div>
 
-                      <button
-                        onClick={(e) => handleDelete(article.id, e)}
-                        className="p-1 text-muted/60 hover:text-danger-text hover:bg-danger-bg rounded-lg opacity-0 group-hover:opacity-100 transition-all duration-150 cursor-pointer"
-                        title="Delete Article"
-                      >
-                        <Trash2 className="w-3.5 h-3.5" />
-                      </button>
+                      <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 shrink-0">
+                        <button
+                          type="button"
+                          onClick={(e) => handleCopyArticleLink(article.original_url, e)}
+                          className="p-1.5 text-muted/70 hover:text-accent hover:bg-foreground/5 rounded-lg transition-colors cursor-pointer"
+                          title="Copy Source Link"
+                          aria-label="Copy source link"
+                        >
+                          <Link2 className="w-3.5 h-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          onClick={(e) => requestDelete(article, e)}
+                          className="p-1.5 text-muted/70 hover:text-danger-text hover:bg-danger-bg rounded-lg transition-colors cursor-pointer"
+                          title="Delete Article"
+                          aria-label="Delete article"
+                        >
+                          <Trash2 className="w-3.5 h-3.5" />
+                        </button>
+                      </div>
                     </div>
 
-                    {/* Title with Media Icon */}
-                    <div className="flex items-start gap-2.5">
+                    {/* Row 2: Clamped 2-line Title */}
+                    <div className="flex items-start gap-2.5 min-h-[3.1rem] sm:min-h-[3.45rem]">
                       <span className="mt-1 shrink-0">
                         {isVideo ? (
                           <PlayCircle className="w-5 h-5 text-badge-video-text/80 group-hover:text-badge-video-text transition-colors" />
@@ -311,42 +367,51 @@ export default function LibraryPage() {
                           <FileText className="w-5 h-5 text-badge-article-text/80 group-hover:text-badge-article-text transition-colors" />
                         )}
                       </span>
-                      <h3 className="font-serif font-bold text-xl sm:text-2xl text-foreground group-hover:text-accent transition-colors duration-200 leading-tight flex-1">
+                      <h3 className="font-serif font-bold text-lg sm:text-xl text-foreground group-hover:text-accent transition-colors duration-200 leading-snug line-clamp-2 flex-1">
                         {article.title}
                       </h3>
                     </div>
 
-                    {/* Summary Bullets */}
-                    {article.summary && article.summary.bullet_points.length > 0 ? (
-                      <ul className="space-y-1.5 text-xs sm:text-sm text-body pl-4 list-disc marker:text-accent/70 leading-relaxed max-w-2xl">
-                        {article.summary.bullet_points.slice(0, 2).map((bullet, idx) => (
-                          <li key={idx} className="line-clamp-2">
-                            {bullet}
-                          </li>
-                        ))}
-                      </ul>
-                    ) : (
-                      <p className="text-xs italic text-muted">
-                        Processing AI summary tags in background...
-                      </p>
-                    )}
+                    {/* Row 3: Clamped 2-line Summary */}
+                    <div className="min-h-[2.5rem] sm:min-h-[2.75rem]">
+                      {summaryPreview ? (
+                        <p className="text-xs sm:text-sm text-body leading-relaxed line-clamp-2">
+                          {summaryPreview}
+                        </p>
+                      ) : (
+                        <p className="text-xs sm:text-sm italic text-muted leading-relaxed line-clamp-2">
+                          Processing AI summary tags in background...
+                        </p>
+                      )}
+                    </div>
 
-                    {/* Tags list */}
-                    {article.tags.length > 0 && (
-                      <div className="flex flex-wrap items-center gap-1.5 pt-1">
-                        {article.tags.map((t) => (
-                          <span
-                            key={t.id}
-                            className="px-2 py-0.5 bg-tag-bg border border-tag-border text-[9px] text-body rounded-md font-bold uppercase tracking-wider"
-                          >
-                            {t.name}
+                    {/* Row 4: Consistent Metadata / Tag Row */}
+                    <div className="flex items-center justify-between gap-3 pt-2.5 border-t border-border/45 min-h-[2rem]">
+                      <div className="flex items-center gap-1.5 overflow-hidden min-w-0">
+                        {visibleTags.length > 0 ? (
+                          <>
+                            {visibleTags.map((t) => (
+                              <span
+                                key={t.id}
+                                className="px-2 py-0.5 bg-tag-bg border border-tag-border text-[9px] text-body rounded-md font-bold uppercase tracking-wider truncate max-w-[120px]"
+                              >
+                                {t.name}
+                              </span>
+                            ))}
+                            {extraTagCount > 0 && (
+                              <span className="px-1.5 py-0.5 text-[9px] text-muted font-bold uppercase tracking-wider shrink-0">
+                                +{extraTagCount}
+                              </span>
+                            )}
+                          </>
+                        ) : (
+                          <span className="text-[10px] font-medium text-muted/80 tracking-wide">
+                            Editorial Column
                           </span>
-                        ))}
+                        )}
                       </div>
-                    )}
 
-                    <div className="absolute right-0 bottom-8 translate-x-1 opacity-0 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200">
-                      <ChevronRight className="w-5 h-5 text-accent" />
+                      <ChevronRight className="w-4 h-4 text-accent opacity-0 -translate-x-1 group-hover:opacity-100 group-hover:translate-x-0 transition-all duration-200 shrink-0" />
                     </div>
                   </Link>
                 );
@@ -422,10 +487,18 @@ export default function LibraryPage() {
 
       {/* URL INGEST MODAL DIALOG (Connects with UrlInputBar) */}
       {isIngestOpen && (
-        <div className="fixed inset-0 bg-backdrop backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
-          <div className="max-w-md w-full bg-surface border border-border rounded-3xl p-6 shadow-2xl relative animate-scaleUp text-foreground">
+        <div
+          onClick={() => setIsIngestOpen(false)}
+          className="fixed inset-0 bg-backdrop backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-md w-full bg-surface border border-border rounded-3xl p-6 shadow-2xl relative animate-scaleUp text-foreground"
+          >
             <button 
+              type="button"
               onClick={() => setIsIngestOpen(false)}
+              aria-label="Close ingest modal"
               className="absolute top-4 right-4 p-1 hover:bg-foreground/5 rounded-lg text-muted hover:text-foreground cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -442,13 +515,31 @@ export default function LibraryPage() {
             </div>
 
             {/* Embed original UrlInputBar */}
-            <UrlInputBar onIngestSuccess={() => {
-              setIsIngestOpen(false);
-              fetchArticlesData(selectedTag);
-            }} />
+            <UrlInputBar
+              autoFocus
+              onIngestSuccess={() => {
+                setIsIngestOpen(false);
+                fetchArticlesData(selectedTag);
+              }}
+            />
           </div>
         </div>
       )}
+
+      {/* Delete Article Confirmation Dialog */}
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Remove from library?"
+        description={
+          deleteTarget
+            ? `This will permanently remove "${deleteTarget.title}" and its saved annotations.`
+            : ''
+        }
+        confirmLabel="Remove"
+        loading={deleting}
+        onConfirm={confirmDeleteArticle}
+        onCancel={() => !deleting && setDeleteTarget(null)}
+      />
     </div>
   );
 }

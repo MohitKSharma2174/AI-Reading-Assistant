@@ -1,14 +1,18 @@
 'use client';
 
 import React, { useState } from 'react';
-import { Link, Loader2, Plus, AlertCircle, Check } from 'lucide-react';
+import { Link, Plus, AlertCircle, Check } from 'lucide-react';
 import { ingestArticle } from '../lib/api';
+import { useToast } from '../context/ToastContext';
+import PageFlipLoader from './PageFlipLoader';
 
 interface UrlInputBarProps {
   onIngestSuccess?: () => void;
+  autoFocus?: boolean;
 }
 
-export default function UrlInputBar({ onIngestSuccess }: UrlInputBarProps) {
+export default function UrlInputBar({ onIngestSuccess, autoFocus = false }: UrlInputBarProps) {
+  const { toast } = useToast();
   const [url, setUrl] = useState('');
   const [status, setStatus] = useState<'idle' | 'loading' | 'success' | 'duplicate' | 'error'>('idle');
   const [errorMessage, setErrorMessage] = useState('');
@@ -22,8 +26,10 @@ export default function UrlInputBar({ onIngestSuccess }: UrlInputBarProps) {
     try {
       new URL(url);
     } catch {
+      const msg = 'Please enter a valid absolute URL (e.g., https://example.com).';
       setStatus('error');
-      setErrorMessage('Please enter a valid absolute URL (e.g., https://example.com).');
+      setErrorMessage(msg);
+      toast.error(msg, 'Invalid URL');
       return;
     }
 
@@ -36,8 +42,15 @@ export default function UrlInputBar({ onIngestSuccess }: UrlInputBarProps) {
       setResultTitle(result.title || '');
       if (result.already_existed) {
         setStatus('duplicate');
+        toast.warning(
+          result.title
+            ? `Already in your library: "${result.title.slice(0, 60)}${result.title.length > 60 ? '…' : ''}"`
+            : 'This link is already in your library.'
+        );
       } else {
         setStatus('success');
+        const label = result.media_type === 'video' ? 'Video' : 'Article';
+        toast.success(`${label} added to your library. AI summary processing.`, 'Ingested');
       }
       setUrl('');
       setTimeout(() => {
@@ -47,10 +60,12 @@ export default function UrlInputBar({ onIngestSuccess }: UrlInputBarProps) {
         } else if (!result.already_existed) {
           window.location.reload();
         }
-      }, 2200);
+      }, 900);
     } catch (err: unknown) {
+      const msg = err instanceof Error ? err.message : 'Failed to ingest URL.';
       setStatus('error');
-      setErrorMessage(err instanceof Error ? err.message : 'Failed to ingest URL.');
+      setErrorMessage(msg);
+      toast.error(msg, 'Ingestion Failed');
     }
   };
 
@@ -63,6 +78,7 @@ export default function UrlInputBar({ onIngestSuccess }: UrlInputBarProps) {
         <input
           type="text"
           value={url}
+          autoFocus={autoFocus}
           onChange={(e) => setUrl(e.target.value)}
           disabled={status === 'loading'}
           placeholder="Ingest URL (Web URL or YouTube)..."
@@ -71,26 +87,32 @@ export default function UrlInputBar({ onIngestSuccess }: UrlInputBarProps) {
         <button
           type="submit"
           disabled={status === 'loading' || !url.trim()}
-          className="absolute right-0 px-3.5 py-1 text-body hover:text-accent font-bold rounded-lg text-xs flex items-center gap-1 transition-colors duration-200 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
+          className="absolute right-0 px-3.5 py-1 text-body hover:text-accent font-bold rounded-lg text-xs flex items-center gap-1.5 transition-colors duration-200 disabled:opacity-30 disabled:cursor-not-allowed cursor-pointer"
         >
           {status === 'loading' ? (
             <>
-              <Loader2 className="w-3.5 h-3.5 animate-spin" />
-              Loading
+              <PageFlipLoader size="xs" />
+              <span>Ingesting</span>
             </>
           ) : status === 'success' ? (
             <>
               <Check className="w-3.5 h-3.5 text-success-text" />
-              Success
+              <span>Saved</span>
             </>
           ) : (
             <>
               <Plus className="w-3.5 h-3.5" />
-              Ingest
+              <span>Ingest</span>
             </>
           )}
         </button>
       </form>
+
+      {status === 'loading' && (
+        <div className="mt-3 mx-1 flex items-center px-3 py-2.5 bg-background border border-border rounded-xl animate-fadeIn">
+          <PageFlipLoader size="sm" layout="horizontal" text="Extracting editorial text..." />
+        </div>
+      )}
 
       {status === 'error' && (
         <div className="mt-2 mx-1 flex items-start gap-2 px-3 py-2 bg-danger-bg border border-danger-border rounded-xl text-danger-text text-xs animate-fadeIn">

@@ -1,9 +1,11 @@
 'use client';
 
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { useRouter } from 'next/navigation';
-import { Search, FileText, PlayCircle, X, Clock, Loader2 } from 'lucide-react';
+import { useRouter, usePathname } from 'next/navigation';
+import { Search, FileText, PlayCircle, X, Clock } from 'lucide-react';
 import { searchArticles } from '@/lib/api';
+import { useAuth } from '@/context/AuthContext';
+import PageFlipLoader from './PageFlipLoader';
 
 export interface SearchResultItem {
   id: number;
@@ -26,6 +28,9 @@ export default function CommandPalette() {
   const inputRef = useRef<HTMLInputElement>(null);
   const isOpenRef = useRef(false);
   const router = useRouter();
+  const pathname = usePathname();
+  const { isAuthenticated } = useAuth();
+  const canUsePalette = isAuthenticated && pathname !== '/' && pathname !== '/login';
 
   const closePalette = useCallback(() => {
     isOpenRef.current = false;
@@ -43,31 +48,36 @@ export default function CommandPalette() {
   // Listen for Ctrl+K, Cmd+K, and Escape keys
   useEffect(() => {
     const handleKeyDown = (e: KeyboardEvent) => {
-      if ((e.ctrlKey || e.metaKey) && (e.key === 'k' || e.key === 'K')) {
+      if ((e.ctrlKey || e.metaKey) && !e.altKey && (e.key === 'k' || e.key === 'K')) {
+        if (!canUsePalette) return;
         e.preventDefault();
+        e.stopPropagation();
         if (isOpenRef.current) {
           closePalette();
         } else {
           openPalette();
         }
-      } else if (e.key === 'Escape') {
+      } else if (e.key === 'Escape' && isOpenRef.current) {
+        e.preventDefault();
+        e.stopPropagation();
         closePalette();
       }
     };
 
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [closePalette, openPalette]);
+    window.addEventListener('keydown', handleKeyDown, { capture: true });
+    return () => window.removeEventListener('keydown', handleKeyDown, { capture: true });
+  }, [canUsePalette, closePalette, openPalette]);
 
   // Listen for custom trigger event from anywhere (e.g. sidebar button)
   useEffect(() => {
     const handleCustomOpen = () => {
+      if (!canUsePalette) return;
       openPalette();
     };
 
     window.addEventListener('open-command-palette', handleCustomOpen);
     return () => window.removeEventListener('open-command-palette', handleCustomOpen);
-  }, [openPalette]);
+  }, [canUsePalette, openPalette]);
 
   // Focus input on open
   useEffect(() => {
@@ -140,7 +150,7 @@ export default function CommandPalette() {
             placeholder="Search your library..."
             className="w-full bg-transparent text-foreground placeholder-muted text-sm focus:outline-none"
           />
-          {loading && <Loader2 className="w-4 h-4 text-accent animate-spin shrink-0" />}
+          {loading && <PageFlipLoader size="xs" className="shrink-0" />}
           {query && !loading && (
             <button
               type="button"

@@ -9,21 +9,44 @@ import {
 } from 'lucide-react';
 import { getVocabulary, deleteVocabulary, VocabularyItem } from '../../lib/api';
 import { useAuth } from '../../context/AuthContext';
+import { useToast } from '../../context/ToastContext';
 import UrlInputBar from '../../components/UrlInputBar';
 import Sidebar from '../../components/Sidebar';
+import PageFlipLoader from '../../components/PageFlipLoader';
+import ConfirmDialog from '../../components/ConfirmDialog';
 
 export default function VocabularyPage() {
   const router = useRouter();
   const { isAuthenticated, loading: authLoading } = useAuth();
+  const { toast } = useToast();
 
   const [vocabulary, setVocabulary] = useState<VocabularyItem[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const [searchQuery, setSearchQuery] = useState('');
   const [deletingId, setDeletingId] = useState<number | null>(null);
+  const [deleteTarget, setDeleteTarget] = useState<VocabularyItem | null>(null);
 
   // Ingest Modal state (consistent with other pages)
   const [isIngestOpen, setIsIngestOpen] = useState(false);
+
+  // Esc closes Ingest modal cleanly (and blurs search input if focused)
+  useEffect(() => {
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape' || deleteTarget) return;
+      if (isIngestOpen) {
+        e.preventDefault();
+        setIsIngestOpen(false);
+        return;
+      }
+      const activeEl = document.activeElement as HTMLElement | null;
+      if (activeEl && activeEl.tagName?.toUpperCase() === 'INPUT') {
+        activeEl.blur();
+      }
+    };
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [isIngestOpen, deleteTarget]);
 
   // Protect Route: Redirect to /login if unauthenticated
   useEffect(() => {
@@ -69,16 +92,22 @@ export default function VocabularyPage() {
     };
   }, [isAuthenticated]);
 
-  const handleDelete = async (id: number) => {
-    if (!confirm('Remove this word from your vocabulary?')) return;
+  const requestDelete = (item: VocabularyItem) => {
+    setDeleteTarget(item);
+  };
 
-    setDeletingId(id);
+  const confirmDelete = async () => {
+    if (!deleteTarget) return;
+    const target = deleteTarget;
+    setDeletingId(target.id);
     try {
-      await deleteVocabulary(id);
-      setVocabulary((prev) => prev.filter((item) => item.id !== id));
+      await deleteVocabulary(target.id);
+      setVocabulary((prev) => prev.filter((item) => item.id !== target.id));
+      setDeleteTarget(null);
+      toast.success(`Removed "${target.word}" from Vocabulary Vault.`);
     } catch (err: unknown) {
       const msg = err instanceof Error ? err.message : 'Failed to delete vocabulary word.';
-      alert(msg);
+      toast.error(msg);
     } finally {
       setDeletingId(null);
     }
@@ -96,17 +125,14 @@ export default function VocabularyPage() {
 
   if (authLoading || !isAuthenticated) {
     return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center gap-3 font-sans transition-colors duration-300">
-        <RefreshCw className="w-7 h-7 text-accent animate-spin" />
-        <p className="text-muted text-xs font-bold uppercase tracking-widest">
-          Verifying session...
-        </p>
+      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center gap-3 font-sans transition-colors duration-200">
+        <PageFlipLoader size="lg" text="Verifying session..." />
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen bg-background text-foreground font-sans transition-colors duration-300 overflow-hidden">
+    <div className="flex h-screen bg-background text-foreground font-sans transition-colors duration-200 overflow-hidden">
 
       {/* 1. LEFT SIDEBAR */}
       <Sidebar onIngestClick={() => setIsIngestOpen(true)} />
@@ -191,11 +217,8 @@ export default function VocabularyPage() {
 
           {/* Loading State */}
           {loading ? (
-            <div className="flex flex-col items-center justify-center py-24 gap-3">
-              <RefreshCw className="w-6 h-6 text-accent animate-spin" />
-              <p className="text-muted text-xs font-bold uppercase tracking-widest">
-                Loading Vocabulary...
-              </p>
+            <div className="flex flex-col items-center justify-center py-24">
+              <PageFlipLoader size="lg" text="Loading Vocabulary..." />
             </div>
           ) : vocabulary.length === 0 ? (
             /* Empty State */
@@ -237,7 +260,8 @@ export default function VocabularyPage() {
                         {item.word}
                       </h3>
                       <button
-                        onClick={() => handleDelete(item.id)}
+                        type="button"
+                        onClick={() => requestDelete(item)}
                         disabled={deletingId === item.id}
                         className="p-1.5 text-muted/60 hover:text-danger-text hover:bg-danger-bg rounded-lg opacity-80 sm:opacity-0 group-hover:opacity-100 transition-all duration-150 cursor-pointer shrink-0 disabled:opacity-50"
                         title="Delete from vocabulary"
@@ -318,10 +342,18 @@ export default function VocabularyPage() {
 
       {/* URL INGEST MODAL DIALOG */}
       {isIngestOpen && (
-        <div className="fixed inset-0 bg-backdrop backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
-          <div className="max-w-md w-full bg-surface border border-border rounded-3xl p-6 shadow-2xl relative animate-scaleUp text-foreground">
+        <div
+          onClick={() => setIsIngestOpen(false)}
+          className="fixed inset-0 bg-backdrop backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-md w-full bg-surface border border-border rounded-3xl p-6 shadow-2xl relative animate-scaleUp text-foreground"
+          >
             <button
+              type="button"
               onClick={() => setIsIngestOpen(false)}
+              aria-label="Close ingest modal"
               className="absolute top-4 right-4 p-1 hover:bg-foreground/5 rounded-lg text-muted hover:text-foreground cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -337,13 +369,31 @@ export default function VocabularyPage() {
               </p>
             </div>
 
-            <UrlInputBar onIngestSuccess={() => {
-              setIsIngestOpen(false);
-              router.push('/');
-            }} />
+            <UrlInputBar
+              autoFocus
+              onIngestSuccess={() => {
+                setIsIngestOpen(false);
+                router.push('/');
+              }}
+            />
           </div>
         </div>
       )}
+
+      {/* Delete Vocabulary Confirmation Dialog */}
+      <ConfirmDialog
+        open={Boolean(deleteTarget)}
+        title="Remove word from vault?"
+        description={
+          deleteTarget
+            ? `Remove "${deleteTarget.word}" and its saved AI definition from your Vocabulary Vault?`
+            : ''
+        }
+        confirmLabel="Remove"
+        loading={deletingId !== null}
+        onConfirm={confirmDelete}
+        onCancel={() => deletingId === null && setDeleteTarget(null)}
+      />
     </div>
   );
 }

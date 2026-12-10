@@ -5,9 +5,10 @@ import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import { 
   ArrowLeft, Clock, Tag as TagIcon, Sparkles, BookOpen, AlertCircle, 
-  RefreshCw, MessageSquare, Trash2, X, Library, BookMarked, User as UserIcon, Plus, 
+  MessageSquare, Trash2, X, Library, BookMarked, User as UserIcon, Plus, 
   Globe, MessageCircle, Send, Check, LogOut, Sun, Moon, Eye, Bookmark, BookText,
-  PanelLeftClose, PanelLeftOpen, PanelRightClose, PlayCircle, FileText, Search
+  PanelLeftClose, PanelLeftOpen, PanelRightClose, PlayCircle, FileText, Search,
+  Copy, Link2
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { 
@@ -18,9 +19,12 @@ import {
 import TypographyToolbar, { TypographyConfig } from '../../../components/TypographyToolbar';
 import UrlInputBar from '../../../components/UrlInputBar';
 import AudioPlayer from '../../../components/AudioPlayer';
+import PageFlipLoader from '../../../components/PageFlipLoader';
+import ConfirmDialog from '../../../components/ConfirmDialog';
 import ReadingAssistantCharacter, { ReadingGlassesIcon } from '../../../components/ReadingAssistantCharacter';
 import { useTheme } from '../../../lib/ThemeContext';
 import { useAuth } from '../../../context/AuthContext';
+import { useToast } from '../../../context/ToastContext';
 import { openCommandPalette } from '../../../components/CommandPalette';
 
 interface ChatMessage {
@@ -34,6 +38,7 @@ export default function ReaderPage() {
   const router = useRouter();
   const { theme, setTheme } = useTheme();
   const { user, isAuthenticated, loading: authLoading, logout } = useAuth();
+  const { toast } = useToast();
   
   const idStr = params.id as string;
   const id = parseInt(idStr, 10);
@@ -54,6 +59,10 @@ export default function ReaderPage() {
 
   // Ingest Modal state
   const [isIngestOpen, setIsIngestOpen] = useState(false);
+
+  // Highlight deletion confirmation state
+  const [deleteHighlightTargetId, setDeleteHighlightTargetId] = useState<number | null>(null);
+  const [deletingHighlight, setDeletingHighlight] = useState(false);
 
   // Typography Config (Font, Size, Line Height, Tracking)
   const [typoConfig, setTypoConfig] = useState<TypographyConfig>({
@@ -358,8 +367,9 @@ export default function ReaderPage() {
       window.getSelection()?.removeAllRanges();
       setNoteText('');
       setSelectedText('');
+      toast.success('Highlight saved to notebook.');
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Failed to save highlight.');
+      toast.error(err instanceof Error ? err.message : 'Failed to save highlight.');
     }
   };
 
@@ -406,20 +416,79 @@ export default function ReaderPage() {
         color: 'blue'
       });
       setHighlights((prev) => [...prev, newHl]);
+      toast.success('AI response saved to notebook.');
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Failed to save AI response.');
+      toast.error(err instanceof Error ? err.message : 'Failed to save AI response.');
     }
   };
 
-  const handleDeleteHighlight = async (hlId: number) => {
-    if (!confirm('Delete this highlight?')) return;
+  const requestDeleteHighlight = (hlId: number) => {
+    setDeleteHighlightTargetId(hlId);
+  };
+
+  const confirmDeleteHighlight = async () => {
+    if (deleteHighlightTargetId === null) return;
+    setDeletingHighlight(true);
     try {
-      await deleteHighlight(hlId);
-      setHighlights((prev) => prev.filter((h) => h.id !== hlId));
+      await deleteHighlight(deleteHighlightTargetId);
+      setHighlights((prev) => prev.filter((h) => h.id !== deleteHighlightTargetId));
+      setDeleteHighlightTargetId(null);
+      toast.success('Highlight removed.');
     } catch (err: unknown) {
-      alert(err instanceof Error ? err.message : 'Failed to delete highlight.');
+      toast.error(err instanceof Error ? err.message : 'Failed to delete highlight.');
+    } finally {
+      setDeletingHighlight(false);
     }
   };
+
+  const handleCopyToClipboard = async (text: string, successMessage: string) => {
+    try {
+      await navigator.clipboard.writeText(text);
+      toast.success(successMessage);
+    } catch {
+      toast.error('Failed to copy to clipboard.');
+    }
+  };
+
+  // Keyboard-first Esc handler:
+  // 1. Close Ingest modal when open (even if its input is focused)
+  // 2. Respect text inputs/textareas when clearing focus (blur without collapsing sidebar)
+  // 3. Collapse right-side AI Assistant panel and dismiss tooltip when open
+  useEffect(() => {
+    const handleEsc = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      if (deleteHighlightTargetId !== null) return;
+
+      if (isIngestOpen) {
+        e.preventDefault();
+        setIsIngestOpen(false);
+        return;
+      }
+
+      const activeEl = document.activeElement as HTMLElement | null;
+      const tagName = activeEl?.tagName?.toUpperCase();
+      const isTextInput =
+        tagName === 'INPUT' ||
+        tagName === 'TEXTAREA' ||
+        tagName === 'SELECT' ||
+        Boolean(activeEl?.isContentEditable);
+
+      if (isTextInput) {
+        activeEl?.blur();
+        return;
+      }
+
+      if (tooltipState.visible) {
+        setTooltipState((prev) => ({ ...prev, visible: false, saved: false }));
+      }
+      if (isRightExpanded) {
+        setIsRightExpanded(false);
+      }
+    };
+
+    window.addEventListener('keydown', handleEsc);
+    return () => window.removeEventListener('keydown', handleEsc);
+  }, [isIngestOpen, isRightExpanded, deleteHighlightTargetId, tooltipState.visible]);
 
   // Paragraph highlights parser
   const renderParagraphWithHighlights = (paragraphText: string) => {
@@ -482,16 +551,15 @@ export default function ReaderPage() {
 
   if (!isInvalidId && loading) {
     return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center gap-3 font-sans transition-colors duration-300">
-        <RefreshCw className="w-8 h-8 text-accent animate-spin" />
-        <p className="text-muted text-xs font-bold uppercase tracking-widest">Loading article view...</p>
+      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center gap-3 font-sans transition-colors duration-200">
+        <PageFlipLoader size="lg" text="Opening editorial column..." />
       </div>
     );
   }
 
   if (effectiveError || !article) {
     return (
-      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-6 font-sans transition-colors duration-300">
+      <div className="min-h-screen bg-background text-foreground flex flex-col items-center justify-center p-6 font-sans transition-colors duration-200">
         <div className="max-w-md w-full text-center bg-surface border border-border rounded-2xl p-8 shadow-md">
           <AlertCircle className="w-12 h-12 text-danger-text mx-auto mb-4" />
           <h3 className="text-lg font-bold text-foreground">Reader loading failed</h3>
@@ -509,7 +577,7 @@ export default function ReaderPage() {
   }
 
   return (
-    <div className="flex h-screen bg-background text-foreground font-sans transition-colors duration-300 overflow-hidden relative">
+    <div className="flex h-screen bg-background text-foreground font-sans transition-colors duration-200 overflow-hidden relative">
       
       {/* 1. LEFT SIDEBAR (Navigation) */}
       <aside 
@@ -804,6 +872,16 @@ export default function ReaderPage() {
             >
               View Source URL
             </a>
+            <button
+              type="button"
+              onClick={() => handleCopyToClipboard(article.original_url, 'Link copied to clipboard.')}
+              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider text-muted hover:text-accent hover:bg-foreground/5 border border-transparent hover:border-border transition-colors cursor-pointer"
+              title="Copy Source Link"
+              aria-label="Copy source link"
+            >
+              <Link2 className="w-3 h-3" />
+              <span>Copy Link</span>
+            </button>
           </div>
 
           {/* Title */}
@@ -946,10 +1024,7 @@ export default function ReaderPage() {
                   Passage Summary
                 </span>
                 {summarizeLoading && (
-                  <span className="text-accent flex items-center gap-1 text-[10px]">
-                    <RefreshCw className="w-3 h-3 animate-spin" />
-                    Generating...
-                  </span>
+                  <PageFlipLoader size="xs" layout="horizontal" text="Summarizing..." textClassName="text-[10px] text-accent" />
                 )}
               </div>
               <textarea
@@ -1020,14 +1095,26 @@ export default function ReaderPage() {
                       {msg.role === 'user' ? 'You' : 'AARC AI'}
                     </span>
                     {msg.role === 'assistant' && (
-                      <button
-                        onClick={() => handleSaveChatAnswerToNotebook(msg.content, msg.context)}
-                        className="text-[9px] text-muted hover:text-accent flex items-center gap-1 font-bold uppercase tracking-wider cursor-pointer"
-                        title="Save response to highlights notebook"
-                      >
-                        <Check className="w-2.5 h-2.5" />
-                        Save Note
-                      </button>
+                      <div className="flex items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => handleCopyToClipboard(msg.content, 'AI response copied to clipboard.')}
+                          className="text-[9px] text-muted hover:text-accent flex items-center gap-1 font-bold uppercase tracking-wider cursor-pointer"
+                          title="Copy AI response"
+                        >
+                          <Copy className="w-2.5 h-2.5" />
+                          Copy
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => handleSaveChatAnswerToNotebook(msg.content, msg.context)}
+                          className="text-[9px] text-muted hover:text-accent flex items-center gap-1 font-bold uppercase tracking-wider cursor-pointer"
+                          title="Save response to highlights notebook"
+                        >
+                          <Check className="w-2.5 h-2.5" />
+                          Save Note
+                        </button>
+                      </div>
                     )}
                   </div>
                   {msg.context && msg.role === 'user' && (
@@ -1073,9 +1160,13 @@ export default function ReaderPage() {
           )}
 
           {aiLoading && (
-            <div className="flex items-center gap-2 p-3 bg-nav-active-bg border border-accent/25 rounded-2xl text-xs text-nav-active-text animate-fadeIn">
-              <RefreshCw className="w-3.5 h-3.5 animate-spin" />
-              <span>AARC AI is thinking...</span>
+            <div className="flex items-center p-3 bg-nav-active-bg border border-accent/25 rounded-2xl animate-fadeIn">
+              <PageFlipLoader
+                size="sm"
+                layout="horizontal"
+                text="Thinking..."
+                textClassName="text-nav-active-text font-semibold"
+              />
             </div>
           )}
           {aiError && (
@@ -1148,7 +1239,8 @@ export default function ReaderPage() {
                           Annotated Highlight
                         </span>
                         <button
-                          onClick={() => handleDeleteHighlight(hl.id)}
+                          type="button"
+                          onClick={() => requestDeleteHighlight(hl.id)}
                           className="absolute top-3 right-3 p-1 text-muted/60 hover:text-danger-text rounded-lg opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
                           title="Delete Highlight"
                         >
@@ -1188,11 +1280,15 @@ export default function ReaderPage() {
             <button
               type="submit"
               disabled={aiLoading || !aiQuestion.trim()}
-              className="p-1.5 bg-accent hover:bg-accent-hover text-accent-foreground rounded-xl transition-colors disabled:opacity-40 cursor-pointer shadow-sm shrink-0"
+              className={`p-1.5 rounded-xl transition-colors disabled:opacity-40 cursor-pointer shadow-sm shrink-0 ${
+                aiLoading
+                  ? 'bg-nav-active-bg border border-accent/25'
+                  : 'bg-accent hover:bg-accent-hover text-accent-foreground'
+              }`}
               title="Send message"
             >
               {aiLoading ? (
-                <RefreshCw className="w-3.5 h-3.5 animate-spin" />
+                <PageFlipLoader size="xs" />
               ) : (
                 <Send className="w-3.5 h-3.5" />
               )}
@@ -1252,8 +1348,11 @@ export default function ReaderPage() {
                   try {
                     await saveVocabulary(tooltipState.text, tooltipState.result);
                     setTooltipState((prev) => ({ ...prev, saved: true }));
+                    toast.success(
+                      `"${tooltipState.text.slice(0, 32)}${tooltipState.text.length > 32 ? '…' : ''}" saved to Vocabulary Vault.`
+                    );
                   } catch (err: unknown) {
-                    alert(err instanceof Error ? err.message : 'Failed to save to vocabulary.');
+                    toast.error(err instanceof Error ? err.message : 'Failed to save to vocabulary.');
                   }
                 }}
                 className={`absolute top-0 right-0 p-1 rounded-md transition-colors cursor-pointer ${
@@ -1275,10 +1374,18 @@ export default function ReaderPage() {
 
       {/* URL INGEST MODAL DIALOG */}
       {isIngestOpen && (
-        <div className="fixed inset-0 bg-backdrop backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn">
-          <div className="max-w-md w-full bg-surface border border-border rounded-3xl p-6 shadow-2xl relative animate-scaleUp text-foreground">
+        <div
+          onClick={() => setIsIngestOpen(false)}
+          className="fixed inset-0 bg-backdrop backdrop-blur-sm flex items-center justify-center p-4 z-50 animate-fadeIn"
+        >
+          <div
+            onClick={(e) => e.stopPropagation()}
+            className="max-w-md w-full bg-surface border border-border rounded-3xl p-6 shadow-2xl relative animate-scaleUp text-foreground"
+          >
             <button 
+              type="button"
               onClick={() => setIsIngestOpen(false)}
+              aria-label="Close ingest modal"
               className="absolute top-4 right-4 p-1 hover:bg-foreground/5 rounded-lg text-muted hover:text-foreground cursor-pointer"
             >
               <X className="w-4 h-4" />
@@ -1295,13 +1402,27 @@ export default function ReaderPage() {
             </div>
 
             {/* Embed original UrlInputBar */}
-            <UrlInputBar onIngestSuccess={() => {
-              setIsIngestOpen(false);
-              fetchArticleDetails();
-            }} />
+            <UrlInputBar
+              autoFocus
+              onIngestSuccess={() => {
+                setIsIngestOpen(false);
+                fetchArticleDetails();
+              }}
+            />
           </div>
         </div>
       )}
+
+      {/* Delete Highlight Confirmation Dialog */}
+      <ConfirmDialog
+        open={deleteHighlightTargetId !== null}
+        title="Delete highlight?"
+        description="This will remove the highlight and any attached annotation note from this article."
+        confirmLabel="Delete"
+        loading={deletingHighlight}
+        onConfirm={confirmDeleteHighlight}
+        onCancel={() => !deletingHighlight && setDeleteHighlightTargetId(null)}
+      />
 
     </div>
   );
