@@ -157,7 +157,7 @@ export default function CommandPalette() {
               onClick={() => handleQueryChange('')}
               className="p-1 hover:bg-foreground/5 rounded text-muted hover:text-foreground cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4 icon-close-rotate" />
             </button>
           )}
           <span className="text-[10px] font-bold text-muted border border-border rounded px-1.5 py-0.5 uppercase shrink-0">

@@ -4,7 +4,7 @@ import React, { useEffect, useState, useCallback } from 'react';
 import Link from 'next/link';
 import { 
   Clock, Tag as TagIcon, Trash2, BookOpen, AlertCircle, RefreshCw, 
-  ChevronRight, Sparkles, X, Globe, BarChart2, PlayCircle, FileText, Link2
+  ChevronRight, Sparkles, X, Globe, BarChart2, PlayCircle, FileText, Link2, Check
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import { getArticles, deleteArticle, getToken, Article } from '../../lib/api';
@@ -34,6 +34,7 @@ export default function LibraryPage() {
   // Delete confirmation dialog state
   const [deleteTarget, setDeleteTarget] = useState<Article | null>(null);
   const [deleting, setDeleting] = useState(false);
+  const [copiedArticleId, setCopiedArticleId] = useState<number | null>(null);
 
   // Esc closes Ingest modal cleanly
   useEffect(() => {
@@ -148,11 +149,15 @@ export default function LibraryPage() {
     }
   };
 
-  const handleCopyArticleLink = async (url: string, e: React.MouseEvent) => {
+  const handleCopyArticleLink = async (articleId: number, url: string, e: React.MouseEvent) => {
     e.preventDefault();
     e.stopPropagation();
     try {
       await navigator.clipboard.writeText(url);
+      setCopiedArticleId(articleId);
+      setTimeout(() => {
+        setCopiedArticleId((prev) => (prev === articleId ? null : prev));
+      }, 1500);
       toast.success('Link copied to clipboard.');
     } catch {
       toast.error('Could not copy link to clipboard.');
@@ -339,12 +344,16 @@ export default function LibraryPage() {
                       <div className="flex items-center gap-1 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity duration-150 shrink-0">
                         <button
                           type="button"
-                          onClick={(e) => handleCopyArticleLink(article.original_url, e)}
+                          onClick={(e) => handleCopyArticleLink(article.id, article.original_url, e)}
                           className="p-1.5 text-muted/70 hover:text-accent hover:bg-foreground/5 rounded-lg transition-colors cursor-pointer"
-                          title="Copy Source Link"
+                          title={copiedArticleId === article.id ? 'Copied!' : 'Copy Source Link'}
                           aria-label="Copy source link"
                         >
-                          <Link2 className="w-3.5 h-3.5" />
+                          {copiedArticleId === article.id ? (
+                            <Check className="w-3.5 h-3.5 text-success-text animate-icon-pop" />
+                          ) : (
+                            <Link2 className="w-3.5 h-3.5" />
+                          )}
                         </button>
                         <button
                           type="button"
@@ -501,7 +510,7 @@ export default function LibraryPage() {
               aria-label="Close ingest modal"
               className="absolute top-4 right-4 p-1 hover:bg-foreground/5 rounded-lg text-muted hover:text-foreground cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4 icon-close-rotate" />
             </button>
 
             <div className="mb-6">

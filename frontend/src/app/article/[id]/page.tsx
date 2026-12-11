@@ -4,11 +4,11 @@ import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react'
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
 import {
-  ArrowLeft, Clock, BookOpen, AlertCircle,
+  ArrowLeft, Clock, AlertCircle,
   X, Library, BookMarked, User as UserIcon, Plus,
   Globe, Send, LogOut, Sun, Moon, Eye, Bookmark, BookText,
   PanelLeftClose, PanelLeftOpen, PlayCircle, FileText, Search,
-  Link2
+  Link2, Check
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
 import {
@@ -20,7 +20,8 @@ import TypographyToolbar, { TypographyConfig } from '../../../components/Typogra
 import UrlInputBar from '../../../components/UrlInputBar';
 import AudioPlayer from '../../../components/AudioPlayer';
 import PageFlipLoader from '../../../components/PageFlipLoader';
-import ReadingAssistantCharacter, { ReadingGlassesIcon } from '../../../components/ReadingAssistantCharacter';
+import AarcLogo from '../../../components/AarcLogo';
+import ReadingAssistantCharacter, { AssistantMonogramIcon } from '../../../components/ReadingAssistantCharacter';
 import { useTheme } from '../../../lib/ThemeContext';
 import { useAuth } from '../../../context/AuthContext';
 import { useToast } from '../../../context/ToastContext';
@@ -58,6 +59,7 @@ export default function ReaderPage() {
 
   // Ingest Modal state
   const [isIngestOpen, setIsIngestOpen] = useState(false);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   // Typography Config (Font, Size, Line Height, Tracking)
   const [typoConfig, setTypoConfig] = useState<TypographyConfig>({
@@ -361,6 +363,8 @@ export default function ReaderPage() {
   const handleCopyToClipboard = async (text: string, successMessage: string) => {
     try {
       await navigator.clipboard.writeText(text);
+      setCopiedLink(true);
+      setTimeout(() => setCopiedLink(false), 1500);
       toast.success(successMessage);
     } catch {
       toast.error('Failed to copy to clipboard.');
@@ -500,22 +504,10 @@ export default function ReaderPage() {
         <div className={`p-4 border-b border-border flex items-center ${isLeftExpanded ? 'justify-between' : 'justify-center'}`}>
           <Link
             href="/dashboard"
-            className={`flex items-center gap-2.5 group ${!isLeftExpanded ? 'justify-center' : ''}`}
+            className={`flex items-center ${!isLeftExpanded ? 'justify-center' : ''}`}
             title="AARC Reading Companion — Back to Library"
           >
-            <div className="w-9 h-9 rounded-xl bg-accent flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-200 shrink-0">
-              <BookOpen className="w-4.5 h-4.5 text-accent-foreground" />
-            </div>
-            {isLeftExpanded && (
-              <div className="flex flex-col whitespace-nowrap overflow-hidden">
-                <span className="font-extrabold text-foreground text-base tracking-tight leading-none">
-                  AARC
-                </span>
-                <span className="text-[9px] text-muted font-bold uppercase tracking-widest mt-0.5">
-                  Reading Companion
-                </span>
-              </div>
-            )}
+            <AarcLogo showWordmark={isLeftExpanded} subtitle="Reading Companion" size="md" />
           </Link>
           {isLeftExpanded && (
             <button
@@ -525,7 +517,7 @@ export default function ReaderPage() {
               title="Collapse Sidebar"
               aria-label="Collapse Sidebar"
             >
-              <PanelLeftClose className="w-4 h-4" />
+              <PanelLeftClose className="w-4 h-4 icon-drawer-nudge" />
             </button>
           )}
         </div>
@@ -651,7 +643,7 @@ export default function ReaderPage() {
                   }`}
                 title="Light theme"
               >
-                <Sun className="w-3.5 h-3.5" />
+                <Sun key={theme === 'light' ? 'active-light' : 'light'} className={`w-3.5 h-3.5 ${theme === 'light' ? 'animate-theme-icon' : ''}`} />
                 <span>Light</span>
               </button>
               <button
@@ -663,7 +655,7 @@ export default function ReaderPage() {
                   }`}
                 title="Sepia theme"
               >
-                <Eye className="w-3.5 h-3.5" />
+                <Eye key={theme === 'sepia' ? 'active-sepia' : 'sepia'} className={`w-3.5 h-3.5 ${theme === 'sepia' ? 'animate-theme-icon' : ''}`} />
                 <span>Sepia</span>
               </button>
               <button
@@ -675,7 +667,7 @@ export default function ReaderPage() {
                   }`}
                 title="Dark theme"
               >
-                <Moon className="w-3.5 h-3.5" />
+                <Moon key={theme === 'dark' ? 'active-dark' : 'dark'} className={`w-3.5 h-3.5 ${theme === 'dark' ? 'animate-theme-icon' : ''}`} />
                 <span>Dark</span>
               </button>
             </div>
@@ -688,7 +680,13 @@ export default function ReaderPage() {
               className="p-2 text-muted hover:text-foreground hover:bg-foreground/5 rounded-xl transition-colors cursor-pointer"
               title={`Current: ${theme}. Click to switch theme.`}
             >
-              {theme === 'dark' ? <Moon className="w-4 h-4" /> : theme === 'sepia' ? <Eye className="w-4 h-4" /> : <Sun className="w-4 h-4" />}
+              {theme === 'dark' ? (
+                <Moon key="cycle-dark" className="w-4 h-4 animate-theme-icon" />
+              ) : theme === 'sepia' ? (
+                <Eye key="cycle-sepia" className="w-4 h-4 animate-theme-icon" />
+              ) : (
+                <Sun key="cycle-light" className="w-4 h-4 animate-theme-icon" />
+              )}
             </button>
           </div>
         )}
@@ -736,9 +734,9 @@ export default function ReaderPage() {
             aria-label={isLeftExpanded ? "Collapse Sidebar" : "Expand Sidebar"}
           >
             {isLeftExpanded ? (
-              <PanelLeftClose className="w-4 h-4" />
+              <PanelLeftClose className="w-4 h-4 icon-drawer-nudge" />
             ) : (
-              <PanelLeftOpen className="w-4 h-4" />
+              <PanelLeftOpen className="w-4 h-4 icon-drawer-nudge" />
             )}
           </button>
         </div>
@@ -788,8 +786,17 @@ export default function ReaderPage() {
                 title="Copy Source Link"
                 aria-label="Copy source link"
               >
-                <Link2 className="w-3 h-3" />
-                <span>Copy Link</span>
+                {copiedLink ? (
+                  <>
+                    <Check className="w-3 h-3 text-success-text animate-icon-pop" />
+                    <span className="text-success-text">Copied</span>
+                  </>
+                ) : (
+                  <>
+                    <Link2 className="w-3 h-3" />
+                    <span>Copy Link</span>
+                  </>
+                )}
               </button>
             </div>
 
@@ -867,9 +874,9 @@ export default function ReaderPage() {
           style={{ borderColor: 'var(--border-subtle)' }}
         >
           <div className="flex items-center gap-2.5">
-            <ReadingGlassesIcon
-              animated={false}
-              className="w-5 h-5 text-[var(--accent-brand)] shrink-0"
+            <AssistantMonogramIcon
+              thinking={aiLoading}
+              className="w-6 h-6 shrink-0"
             />
             <h3
               className="font-serif font-bold text-sm tracking-tight leading-none"
@@ -885,7 +892,7 @@ export default function ReaderPage() {
             title="Close Reading Assistant"
             aria-label="Close Reading Assistant"
           >
-            <X className="w-4 h-4" />
+            <X className="w-4 h-4 icon-close-rotate" />
           </button>
         </div>
 
@@ -1029,9 +1036,12 @@ export default function ReaderPage() {
         </form>
       </aside>
 
-      {/* Custom Reading Assistant Character Trigger when Right Sidebar is collapsed */}
+      {/* Minimal "A." Monogram Reading Assistant Trigger when Right Sidebar is collapsed */}
       {!isRightExpanded && (
-        <ReadingAssistantCharacter onClick={() => setIsRightExpanded(true)} />
+        <ReadingAssistantCharacter
+          onClick={() => setIsRightExpanded(true)}
+          thinking={aiLoading}
+        />
       )}
 
       {/* JARGON BUSTER MAGIC TOOLTIP */}
@@ -1083,7 +1093,10 @@ export default function ReaderPage() {
                   }`}
                 title={tooltipState.saved ? 'Saved to Vocabulary' : 'Save to Vocabulary'}
               >
-                <Bookmark className={`w-4 h-4 ${tooltipState.saved ? 'fill-accent text-accent' : ''}`} />
+                <Bookmark
+                  key={tooltipState.saved ? 'saved' : 'unsaved'}
+                  className={`w-4 h-4 ${tooltipState.saved ? 'fill-accent text-accent animate-icon-pop' : ''}`}
+                />
               </button>
               <p className="text-foreground text-xs leading-relaxed whitespace-pre-line">
                 {tooltipState.result}
@@ -1109,7 +1122,7 @@ export default function ReaderPage() {
               aria-label="Close ingest modal"
               className="absolute top-4 right-4 p-1 hover:bg-foreground/5 rounded-lg text-muted hover:text-foreground cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4 icon-close-rotate" />
             </button>
 
             <div className="mb-6">

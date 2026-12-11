@@ -181,7 +181,7 @@ export default function VocabularyPage() {
                     onClick={() => setSearchQuery('')}
                     className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-muted hover:text-foreground"
                   >
-                    <X className="w-3 h-3" />
+                    <X className="w-3 h-3 icon-close-rotate" />
                   </button>
                 )}
               </div>
@@ -356,7 +356,7 @@ export default function VocabularyPage() {
               aria-label="Close ingest modal"
               className="absolute top-4 right-4 p-1 hover:bg-foreground/5 rounded-lg text-muted hover:text-foreground cursor-pointer"
             >
-              <X className="w-4 h-4" />
+              <X className="w-4 h-4 icon-close-rotate" />
             </button>
 
             <div className="mb-6">

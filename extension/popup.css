@@ -63,9 +63,9 @@ body {
   gap: 8px;
 }
 
-.glasses-icon {
-  width: 24px;
-  height: 24px;
+.a-mark {
+  width: 22px;
+  height: 22px;
   color: var(--text-primary);
   flex-shrink: 0;
 }
@@ -76,6 +76,21 @@ body {
   font-weight: 700;
   letter-spacing: -0.01em;
   color: var(--text-primary);
+}
+
+.brand-title.wordmark {
+  letter-spacing: 0.14em;
+  display: inline-flex;
+  align-items: baseline;
+}
+
+.brand-dot {
+  display: inline-block;
+  width: 4px;
+  height: 4px;
+  border-radius: 999px;
+  background-color: #C26D4A;
+  margin-left: 1px;
 }
 
 .header-actions {

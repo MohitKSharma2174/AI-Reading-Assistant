@@ -1,106 +1,61 @@
 'use client';
 
 import React from 'react';
+import { AarcMonogramSvg } from './AarcLogo';
 
-interface ReadingGlassesIconProps {
+interface AssistantMonogramIconProps {
   className?: string;
-  animated?: boolean;
+  thinking?: boolean;
 }
 
 /**
- * Reusable minimalist round editorial reading glasses SVG.
- * Uses `currentColor` for the frame so callers control color via theme classes.
- * When `animated` is true, pupils glance left at rest, blink periodically,
- * and center with a friendly blink on parent `.group` hover/focus.
+ * Compact 24x24 flat "A." monogram mark for the open AI panel header.
+ * When `thinking` is true, the accent dot breathes calmly.
  */
-export function ReadingGlassesIcon({
-  className = 'w-10 h-10',
-  animated = true,
-}: ReadingGlassesIconProps) {
-  const pupilFill = animated ? 'var(--foreground)' : 'currentColor';
-
+export function AssistantMonogramIcon({
+  className = 'w-6 h-6',
+  thinking = false,
+}: AssistantMonogramIconProps) {
   return (
-    <svg
-      viewBox="0 0 40 40"
-      className={className}
-      fill="none"
-      xmlns="http://www.w3.org/2000/svg"
-      aria-hidden="true"
+    <span
+      className={`inline-flex items-center justify-center shrink-0 ${className}`.trim()}
+      style={{ color: 'var(--text-primary)' }}
     >
-      {/* Delicate temple tips */}
-      <path
-        d="M6.2 20.2L3.5 19"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
+      <AarcMonogramSvg
+        tight
+        className="w-full h-full"
+        dotClassName={thinking ? 'assistant-dot-thinking' : 'aarc-logo-dot'}
       />
-      <path
-        d="M33.8 20.2L36.5 19"
-        stroke="currentColor"
-        strokeWidth="1.5"
-        strokeLinecap="round"
-      />
-
-      {/* Round editorial lens frames */}
-      <circle
-        cx="12.5"
-        cy="21"
-        r="6"
-        stroke="currentColor"
-        strokeWidth="1.75"
-      />
-      <circle
-        cx="27.5"
-        cy="21"
-        r="6"
-        stroke="currentColor"
-        strokeWidth="1.75"
-      />
-
-      {/* Delicate nose bridge */}
-      <path
-        d="M18.5 20.8C19.3 19.5 20.7 19.5 21.5 20.8"
-        stroke="currentColor"
-        strokeWidth="1.6"
-        strokeLinecap="round"
-      />
-
-      {/* Pupils */}
-      {animated ? (
-        <g className="assistant-pupils-gaze">
-          <g className="animate-assistant-blink">
-            <circle cx="12.5" cy="21" r="1.45" fill={pupilFill} />
-            <circle cx="27.5" cy="21" r="1.45" fill={pupilFill} />
-          </g>
-        </g>
-      ) : (
-        <g>
-          <circle cx="12.5" cy="21" r="1.45" fill={pupilFill} />
-          <circle cx="27.5" cy="21" r="1.45" fill={pupilFill} />
-        </g>
-      )}
-    </svg>
+    </span>
   );
 }
 
 interface ReadingAssistantCharacterProps {
   onClick: () => void;
+  thinking?: boolean;
 }
 
 /**
- * Minimalist Round-Glasses Reading Assistant floating trigger.
- * Styled strictly with AARC CSS theme variables so it adapts cleanly across
- * Light, Sepia, and Dark themes.
+ * Minimal 56x56 soft-squircle "A." monogram floating Reading Assistant trigger.
+ * Styled with AARC semantic CSS variables across Light, Sepia, and Dark themes.
  */
-export default function ReadingAssistantCharacter({ onClick }: ReadingAssistantCharacterProps) {
+export default function ReadingAssistantCharacter({
+  onClick,
+  thinking = false,
+}: ReadingAssistantCharacterProps) {
   return (
     <div className="fixed bottom-6 right-6 z-30 flex items-center gap-3 group">
       {/* Hover / Focus Tooltip */}
       <span
         role="tooltip"
-        className="pointer-events-none select-none px-3 py-1.5 rounded-full text-xs font-semibold bg-surface text-foreground border border-border shadow-md whitespace-nowrap opacity-0 translate-x-1.5 group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:opacity-100 group-focus-within:translate-x-0 transition-all duration-200"
+        className="pointer-events-none select-none px-3 py-1.5 rounded-full text-xs font-semibold shadow-md whitespace-nowrap opacity-0 translate-x-1.5 group-hover:opacity-100 group-hover:translate-x-0 group-focus-within:opacity-100 group-focus-within:translate-x-0 transition-[opacity,transform] duration-200 border"
+        style={{
+          backgroundColor: 'var(--bg-card)',
+          borderColor: 'var(--border-subtle)',
+          color: 'var(--text-primary)',
+        }}
       >
-        Ask Reading Assistant
+        {thinking ? 'Thinking...' : 'Ask Reading Assistant'}
       </span>
 
       <button
@@ -108,11 +63,17 @@ export default function ReadingAssistantCharacter({ onClick }: ReadingAssistantC
         onClick={onClick}
         aria-label="Ask Reading Assistant"
         title="Ask Reading Assistant"
-        className="relative w-[58px] h-[58px] rounded-full bg-surface border border-border shadow-md hover:shadow-lg hover:border-accent/55 active:scale-95 transition-all duration-300 cursor-pointer flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        className="assistant-trigger-btn relative w-14 h-14 rounded-2xl border shadow-md hover:shadow-lg hover:-translate-y-0.5 active:scale-95 transition-[transform,box-shadow,border-color,background-color] duration-200 cursor-pointer flex items-center justify-center focus:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+        style={{
+          backgroundColor: 'var(--bg-card)',
+          borderColor: 'var(--border-subtle)',
+          color: 'var(--text-primary)',
+        }}
       >
-        <ReadingGlassesIcon
-          animated
-          className="w-10 h-10 text-foreground group-hover:text-accent group-focus-within:text-accent transition-colors duration-300"
+        <AarcMonogramSvg
+          tight
+          className="w-8 h-8"
+          dotClassName={thinking ? 'assistant-dot-thinking' : 'assistant-dot-interactive'}
         />
       </button>
     </div>

@@ -207,7 +207,7 @@ export function ToastProvider({ children }: { children: React.ReactNode }) {
                 aria-label="Close notification"
                 className="p-0.5 rounded-md text-muted hover:text-[var(--text-primary)] hover:bg-foreground/5 transition-colors cursor-pointer shrink-0"
               >
-                <X className="w-3.5 h-3.5" />
+                <X className="w-3.5 h-3.5 icon-close-rotate" />
               </button>
             </div>
           );

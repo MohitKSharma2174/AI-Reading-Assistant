@@ -3,9 +3,10 @@
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
-import { BookOpen, Mail, Lock, ArrowRight, Eye, EyeOff, AlertCircle, CheckCircle2 } from 'lucide-react';
+import { Mail, Lock, ArrowRight, Eye, EyeOff, AlertCircle, CheckCircle2 } from 'lucide-react';
 import { useAuth } from '../../context/AuthContext';
 import Sidebar from '../../components/Sidebar';
+import AarcLogo from '../../components/AarcLogo';
 
 export default function LoginPage() {
   const router = useRouter();
@@ -59,8 +60,8 @@ export default function LoginPage() {
         
         {/* Subtle Brand Logo Icon */}
         <div className="flex justify-center mb-6">
-          <Link href="/" className="w-10 h-10 rounded-xl bg-accent hover:bg-accent-hover flex items-center justify-center shadow-md hover:scale-105 transition-transform duration-200">
-            <BookOpen className="w-5 h-5 text-accent-foreground" />
+          <Link href="/" aria-label="AARC Home">
+            <AarcLogo showWordmark={false} size="lg" />
           </Link>
         </div>
 

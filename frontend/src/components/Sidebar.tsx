@@ -4,12 +4,13 @@ import React from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { 
-  BookOpen, Library, Plus, BookMarked, User as UserIcon, LogOut,
+  Library, Plus, BookMarked, User as UserIcon, LogOut,
   Sun, Moon, Eye, BookText, Search
 } from 'lucide-react';
 import { useTheme } from '../lib/ThemeContext';
 import { useAuth } from '../context/AuthContext';
 import { openCommandPalette } from './CommandPalette';
+import AarcLogo from './AarcLogo';
 
 interface SidebarProps {
   onIngestClick?: () => void;
@@ -29,18 +30,8 @@ export default function Sidebar({ onIngestClick, onSelectTag }: SidebarProps) {
       <header className="fixed top-0 left-0 right-0 z-40 bg-background/80 backdrop-blur-md border-b border-border transition-colors duration-300">
         <div className="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
           {/* AARC Logo on the left */}
-          <Link href="/" className="flex items-center gap-2.5 group">
-            <div className="w-8 h-8 rounded-xl bg-accent flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-200">
-              <BookOpen className="w-4 h-4 text-accent-foreground" />
-            </div>
-            <div className="flex flex-col">
-              <span className="font-extrabold text-foreground text-sm tracking-tight leading-none">
-                AARC
-              </span>
-              <span className="text-[8px] text-muted font-bold uppercase tracking-widest mt-0.5">
-                Editorial Reader
-              </span>
-            </div>
+          <Link href="/" className="flex items-center">
+            <AarcLogo showWordmark subtitle="Editorial Reader" size="sm" />
           </Link>
 
           {/* Login button on the right (if on '/') */}
@@ -64,18 +55,8 @@ export default function Sidebar({ onIngestClick, onSelectTag }: SidebarProps) {
     <aside className="w-64 bg-sidebar border-r border-border flex flex-col h-full shrink-0 select-none">
       {/* Header Title */}
       <div className="p-6 border-b border-border">
-        <Link href="/dashboard" className="flex items-center gap-2.5 group">
-          <div className="w-9 h-9 rounded-xl bg-accent flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-200">
-            <BookOpen className="w-4.5 h-4.5 text-accent-foreground" />
-          </div>
-          <div className="flex flex-col">
-            <span className="font-extrabold text-foreground text-base tracking-tight leading-none">
-              AARC
-            </span>
-            <span className="text-[9px] text-muted font-bold uppercase tracking-widest mt-0.5">
-              Reading Companion
-            </span>
-          </div>
+        <Link href="/dashboard" className="flex items-center">
+          <AarcLogo showWordmark subtitle="Reading Companion" size="md" />
         </Link>
       </div>
 
@@ -178,7 +159,7 @@ export default function Sidebar({ onIngestClick, onSelectTag }: SidebarProps) {
             }`}
             title="Light theme"
           >
-            <Sun className="w-3.5 h-3.5" />
+            <Sun key={theme === 'light' ? 'active-light' : 'light'} className={`w-3.5 h-3.5 ${theme === 'light' ? 'animate-theme-icon' : ''}`} />
             <span>Light</span>
           </button>
           <button
@@ -191,7 +172,7 @@ export default function Sidebar({ onIngestClick, onSelectTag }: SidebarProps) {
             }`}
             title="Sepia theme"
           >
-            <Eye className="w-3.5 h-3.5" />
+            <Eye key={theme === 'sepia' ? 'active-sepia' : 'sepia'} className={`w-3.5 h-3.5 ${theme === 'sepia' ? 'animate-theme-icon' : ''}`} />
             <span>Sepia</span>
           </button>
           <button
@@ -204,7 +185,7 @@ export default function Sidebar({ onIngestClick, onSelectTag }: SidebarProps) {
             }`}
             title="Dark theme"
           >
-            <Moon className="w-3.5 h-3.5" />
+            <Moon key={theme === 'dark' ? 'active-dark' : 'dark'} className={`w-3.5 h-3.5 ${theme === 'dark' ? 'animate-theme-icon' : ''}`} />
             <span>Dark</span>
           </button>
         </div>

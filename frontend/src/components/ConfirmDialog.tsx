@@ -60,7 +60,7 @@ export default function ConfirmDialog({
           aria-label="Close dialog"
           className="absolute top-4 right-4 p-1 hover:bg-foreground/5 rounded-lg text-muted hover:text-foreground transition-colors cursor-pointer disabled:opacity-40"
         >
-          <X className="w-4 h-4" />
+          <X className="w-4 h-4 icon-close-rotate" />
         </button>
 
         <div className="flex items-start gap-3 mb-4 pr-6">
