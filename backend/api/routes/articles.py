@@ -105,10 +105,22 @@ async def ingest_article(
                 already_existed=True,
             )
 
-        # --- 2. Detect YouTube vs Web Article ---
+        # --- 2. Use pre-extracted content if supplied (e.g. Chrome Extension) ---
         is_youtube = _is_youtube_url(url_str)
+        pre_extracted_content = (request.content or "").strip()
+        provided_title = (request.title or "").strip()
 
-        if is_youtube:
+        if pre_extracted_content:
+            content_text = pre_extracted_content
+            media_type = "video" if is_youtube else (request.media_type or "article")
+            if provided_title:
+                title = provided_title
+            elif is_youtube:
+                video_id = extract_video_id(url_str)
+                title = await get_youtube_title(video_id) if video_id else "YouTube Video"
+            else:
+                title = urlparse(url_str).hostname or url_str
+        elif is_youtube:
             # Extract video ID; raise 400 if invalid
             video_id = extract_video_id(url_str)
             if not video_id:
@@ -121,9 +133,25 @@ async def ingest_article(
             try:
                 transcript = YouTubeTranscriptApi.get_transcript(video_id)
             except Exception as e:
+                err_msg = str(e)
+                lower_err = err_msg.lower()
+                if (
+                    "ip" in lower_err
+                    or "blocked" in lower_err
+                    or "requestblocked" in lower_err
+                    or "ipblocked" in lower_err
+                    or "too many requests" in lower_err
+                    or "429" in lower_err
+                    or "captcha" in lower_err
+                    or "cloud" in lower_err
+                ):
+                    raise HTTPException(
+                        status_code=status.HTTP_400_BAD_REQUEST,
+                        detail="YouTube blocked the server IP. Use the AARC Chrome Extension to save YouTube videos."
+                    )
                 raise HTTPException(
                     status_code=status.HTTP_400_BAD_REQUEST,
-                    detail=f"Could not retrieve transcript for YouTube video {video_id}: {str(e)}"
+                    detail=f"Could not retrieve transcript for YouTube video {video_id}: {err_msg}"
                 )
 
             # Format into paragraphs: loop through transcript, group every 5-7 segments, join with spaces, separate with \n\n
@@ -144,7 +172,7 @@ async def ingest_article(
 
             content_text = "\n\n".join(paragraphs) if paragraphs else "No spoken content transcribed."
             media_type = "video"
-            title = await get_youtube_title(video_id)
+            title = provided_title or await get_youtube_title(video_id)
         else:
             # Existing BeautifulSoup extraction logic
             try:
@@ -158,7 +186,7 @@ async def ingest_article(
                 )
 
             content_text = extracted["clean_content"]
-            title = extracted["title"]
+            title = provided_title or extracted["title"]
             media_type = "article"
 
         # Reading time calculation

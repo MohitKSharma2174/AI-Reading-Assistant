@@ -87,7 +87,7 @@ async def db_lock_prevention_middleware(request: Request, call_next):
 app.add_middleware(
     CORSMiddleware,
     allow_origins=_build_allowed_origins(),
-    allow_origin_regex=r"^https://ai-reading-assistant.*\.vercel\.app$",
+    allow_origin_regex=r"^(https://ai-reading-assistant.*\.vercel\.app|chrome-extension://.*)$",
     allow_credentials=True,
     allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["Authorization", "Content-Type", "Accept", "Origin", "X-Requested-With"],

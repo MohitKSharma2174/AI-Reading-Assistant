@@ -5,6 +5,8 @@ from typing import List, Optional
 class ArticleIngestRequest(BaseModel):
     url: HttpUrl
     media_type: Optional[str] = "article"
+    content: Optional[str] = None
+    title: Optional[str] = None
 
 class SummaryResponse(BaseModel):
     id: int

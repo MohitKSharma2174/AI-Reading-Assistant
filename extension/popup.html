@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AARC — Save to Reader</title>
+  <link rel="stylesheet" href="popup.css" />
+</head>
+<body>
+  <div class="shell">
+    <!-- View 1: Logged Out -->
+    <section id="login-view" class="view hidden" aria-label="Sign in to AARC">
+      <header class="header">
+        <div class="brand">
+          <svg class="glasses-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M6.2 20.2L3.5 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M33.8 20.2L36.5 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            <circle cx="12.5" cy="21" r="6" stroke="currentColor" stroke-width="1.8" />
+            <circle cx="27.5" cy="21" r="6" stroke="currentColor" stroke-width="1.8" />
+            <path d="M18.5 20.8C19.3 19.5 20.7 19.5 21.5 20.8" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" />
+            <circle cx="12.5" cy="21" r="1.5" fill="#B85430" />
+            <circle cx="27.5" cy="21" r="1.5" fill="#B85430" />
+          </svg>
+          <span class="brand-title">AARC</span>
+        </div>
+        <button id="login-settings-toggle" type="button" class="icon-btn" title="Server settings" aria-label="Server settings" aria-expanded="false">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3" />
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+          </svg>
+        </button>
+      </header>
+
+      <div id="login-settings-panel" class="settings-panel hidden">
+        <span class="settings-label">Backend Target</span>
+        <div class="segmented">
+          <button type="button" class="seg-btn" data-mode="live">Live (Render)</button>
+          <button type="button" class="seg-btn" data-mode="local">Local (:8000)</button>
+        </div>
+      </div>
+
+      <p class="subtitle">Sign in to save articles &amp; YouTube videos to your library.</p>
+
+      <form id="login-form" class="login-form" novalidate>
+        <div class="field">
+          <label for="email-input">Email</label>
+          <input id="email-input" type="email" autocomplete="email" placeholder="reader@domain.com" required />
+        </div>
+        <div class="field">
+          <label for="password-input">Password</label>
+          <input id="password-input" type="password" autocomplete="current-password" placeholder="••••••••" required />
+        </div>
+        <p id="login-error" class="inline-error hidden" role="alert"></p>
+        <button id="login-submit-btn" type="submit" class="btn-primary">
+          Sign In
+        </button>
+      </form>
+    </section>
+
+    <!-- View 2: Logged In — Main Save View -->
+    <section id="save-view" class="view hidden" aria-label="Save current page to AARC">
+      <header class="header">
+        <div class="brand">
+          <svg class="glasses-icon" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <path d="M6.2 20.2L3.5 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            <path d="M33.8 20.2L36.5 19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" />
+            <circle cx="12.5" cy="21" r="6" stroke="currentColor" stroke-width="1.8" />
+            <circle cx="27.5" cy="21" r="6" stroke="currentColor" stroke-width="1.8" />
+            <path d="M18.5 20.8C19.3 19.5 20.7 19.5 21.5 20.8" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" />
+            <circle cx="12.5" cy="21" r="1.5" fill="#B85430" />
+            <circle cx="27.5" cy="21" r="1.5" fill="#B85430" />
+          </svg>
+          <span class="brand-title">Save to AARC</span>
+        </div>
+
+        <div class="header-actions">
+          <button id="save-settings-toggle" type="button" class="icon-btn" title="Server settings" aria-label="Server settings" aria-expanded="false">
+            <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <circle cx="12" cy="12" r="3" />
+              <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z" />
+            </svg>
+          </button>
+          <button id="logout-btn" type="button" class="icon-btn" title="Sign Out" aria-label="Sign Out">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4" />
+              <polyline points="16 17 21 12 16 7" />
+              <line x1="21" y1="12" x2="9" y2="12" />
+            </svg>
+          </button>
+        </div>
+      </header>
+
+      <div id="save-settings-panel" class="settings-panel hidden">
+        <span class="settings-label">Backend Target</span>
+        <div class="segmented">
+          <button type="button" class="seg-btn" data-mode="live">Live (Render)</button>
+          <button type="button" class="seg-btn" data-mode="local">Local (:8000)</button>
+        </div>
+      </div>
+
+      <!-- Current Tab Preview Card -->
+      <div class="tab-card">
+        <div class="tab-meta-row">
+          <span id="tab-domain" class="tab-domain">example.com</span>
+          <span id="youtube-badge" class="badge-youtube hidden">YouTube</span>
+        </div>
+        <h1 id="tab-title" class="tab-title">Loading active tab...</h1>
+        <p id="tab-url" class="tab-url"></p>
+      </div>
+
+      <!-- Action Area -->
+      <div id="save-idle-area">
+        <button id="save-btn" type="button" class="btn-primary">
+          Save to AARC
+        </button>
+      </div>
+
+      <!-- Loading State -->
+      <div id="save-loading-area" class="status-box status-loading hidden" role="status" aria-live="polite">
+        <svg class="page-loader" viewBox="0 0 32 24" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+          <path d="M16 7.5C12.5 5.6 8 5.5 4.5 7V18.2C8 16.8 12.5 16.9 16 18.8" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M16 7.5C19.5 5.6 24 5.5 27.5 7V18.2C24 16.8 19.5 16.9 16 18.8" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round" />
+          <path d="M16 7.5V19.3" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" />
+          <path class="page-leaf" d="M16 7.5C19.3 5.7 23.2 5.6 26.2 7V17.8C23.2 16.5 19.3 16.6 16 18.5Z" fill="currentColor" fill-opacity="0.18" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round" />
+        </svg>
+        <span>Ingesting &amp; summarizing...</span>
+      </div>
+
+      <!-- Success State -->
+      <div id="save-success-area" class="status-box status-success hidden" role="status">
+        <div class="success-head">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polyline points="20 6 9 17 4 12" />
+          </svg>
+          <span id="success-label">Saved to Library</span>
+        </div>
+        <button id="open-aarc-btn" type="button" class="btn-secondary">
+          Open in AARC &rarr;
+        </button>
+      </div>
+
+      <!-- Error State -->
+      <div id="save-error-area" class="status-box status-error hidden" role="alert">
+        <p id="save-error-text"></p>
+      </div>
+    </section>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>
