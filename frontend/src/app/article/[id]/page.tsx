@@ -3,24 +3,23 @@
 import React, { useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import Link from 'next/link';
 import { useParams } from 'next/navigation';
-import { 
-  ArrowLeft, Clock, Tag as TagIcon, Sparkles, BookOpen, AlertCircle, 
-  MessageSquare, Trash2, X, Library, BookMarked, User as UserIcon, Plus, 
-  Globe, MessageCircle, Send, Check, LogOut, Sun, Moon, Eye, Bookmark, BookText,
-  PanelLeftClose, PanelLeftOpen, PanelRightClose, PlayCircle, FileText, Search,
-  Copy, Link2
+import {
+  ArrowLeft, Clock, BookOpen, AlertCircle,
+  X, Library, BookMarked, User as UserIcon, Plus,
+  Globe, Send, LogOut, Sun, Moon, Eye, Bookmark, BookText,
+  PanelLeftClose, PanelLeftOpen, PlayCircle, FileText, Search,
+  Link2
 } from 'lucide-react';
 import { useRouter } from 'next/navigation';
-import { 
-  getArticle, getHighlights, createHighlight, deleteHighlight, askArticleAI, summarizePassageAI,
+import {
+  getArticle, getHighlights, askArticleAI,
   explainText, saveVocabulary,
-  Article, Highlight 
+  Article, Highlight
 } from '../../../lib/api';
 import TypographyToolbar, { TypographyConfig } from '../../../components/TypographyToolbar';
 import UrlInputBar from '../../../components/UrlInputBar';
 import AudioPlayer from '../../../components/AudioPlayer';
 import PageFlipLoader from '../../../components/PageFlipLoader';
-import ConfirmDialog from '../../../components/ConfirmDialog';
 import ReadingAssistantCharacter, { ReadingGlassesIcon } from '../../../components/ReadingAssistantCharacter';
 import { useTheme } from '../../../lib/ThemeContext';
 import { useAuth } from '../../../context/AuthContext';
@@ -39,7 +38,7 @@ export default function ReaderPage() {
   const { theme, setTheme } = useTheme();
   const { user, isAuthenticated, loading: authLoading, logout } = useAuth();
   const { toast } = useToast();
-  
+
   const idStr = params.id as string;
   const id = parseInt(idStr, 10);
 
@@ -59,10 +58,6 @@ export default function ReaderPage() {
 
   // Ingest Modal state
   const [isIngestOpen, setIsIngestOpen] = useState(false);
-
-  // Highlight deletion confirmation state
-  const [deleteHighlightTargetId, setDeleteHighlightTargetId] = useState<number | null>(null);
-  const [deletingHighlight, setDeletingHighlight] = useState(false);
 
   // Typography Config (Font, Size, Line Height, Tracking)
   const [typoConfig, setTypoConfig] = useState<TypographyConfig>({
@@ -100,22 +95,14 @@ export default function ReaderPage() {
     saved: false,
   });
   const [selectedText, setSelectedText] = useState('');
-  
-  // Note/Summarize State
-  const [noteText, setNoteText] = useState('');
-  const [selectedColor, setSelectedColor] = useState('yellow');
-  const [summarizeLoading, setSummarizeLoading] = useState(false);
 
   // Ask AI & Chat State
   const [chatHistory, setChatHistory] = useState<ChatMessage[]>([]);
   const [aiQuestion, setAiQuestion] = useState('');
   const [aiLoading, setAiLoading] = useState(false);
   const [aiError, setAiError] = useState('');
-  const aiInputRef = useRef<HTMLInputElement>(null);
-
-  // Active Highlight & Chat Mode state
-  const activeHighlight = selectedText.trim();
-  const isChatMode = Boolean(activeHighlight || chatHistory.length > 0);
+  const aiInputRef = useRef<HTMLTextAreaElement>(null);
+  const chatEndRef = useRef<HTMLDivElement>(null);
 
   // Audio Player and Word Tracking Highlighting State
   const [highlight, setHighlight] = useState({ index: -1, length: 0 });
@@ -332,63 +319,15 @@ export default function ReaderPage() {
     return () => document.removeEventListener('mousedown', handleDocumentClick);
   }, []);
 
-  // Action: Summarize selected text into Right Sidebar
-  const triggerSummarize = async () => {
-    if (!selectedText) return;
-    
-    setIsRightExpanded(true);
-    setNoteText('');
-    setSelectedColor('yellow');
-    setTooltipState((prev) => ({ ...prev, visible: false, saved: false }));
-    setSummarizeLoading(true);
-
-    try {
-      const res = await summarizePassageAI(id, { context: selectedText });
-      setNoteText(res.summary);
-    } catch (err: unknown) {
-      const msg = err instanceof Error ? err.message : 'Could not generate summary.';
-      setNoteText(`[Summary failed: ${msg}]`);
-    } finally {
-      setSummarizeLoading(false);
-    }
-  };
-
-  const handleAddNoteSubmit = async (e?: React.FormEvent) => {
-    if (e) e.preventDefault();
-    if (!selectedText && !noteText) return;
-
-    try {
-      const newHl = await createHighlight(id, {
-        selected_text: selectedText || (article ? article.title : 'Article Note'),
-        note: noteText.trim() || undefined,
-        color: selectedColor
-      });
-      setHighlights((prev) => [...prev, newHl]);
-      window.getSelection()?.removeAllRanges();
-      setNoteText('');
-      setSelectedText('');
-      toast.success('Highlight saved to notebook.');
-    } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to save highlight.');
-    }
-  };
-
-  // Action: Ask AI (focuses sidebar chat input with active passage)
-  const triggerAskAI = () => {
-    setIsRightExpanded(true);
-    setTooltipState((prev) => ({ ...prev, visible: false, saved: false }));
-    setTimeout(() => {
-      aiInputRef.current?.focus();
-    }, 100);
-  };
-
-  const handleAskAISubmit = async (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!aiQuestion.trim()) return;
+  const submitAskAI = async () => {
+    if (aiLoading || !aiQuestion.trim()) return;
 
     const currentQ = aiQuestion.trim();
     const currentCtx = selectedText;
     setAiQuestion('');
+    if (aiInputRef.current) {
+      aiInputRef.current.style.height = 'auto';
+    }
     setAiLoading(true);
     setAiError('');
 
@@ -408,38 +347,16 @@ export default function ReaderPage() {
     }
   };
 
-  const handleSaveChatAnswerToNotebook = async (answer: string, context?: string) => {
-    try {
-      const newHl = await createHighlight(id, {
-        selected_text: context || (article ? article.title : 'Article Q&A'),
-        note: answer,
-        color: 'blue'
-      });
-      setHighlights((prev) => [...prev, newHl]);
-      toast.success('AI response saved to notebook.');
-    } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to save AI response.');
-    }
+  const handleAskAISubmit = async (e: React.FormEvent) => {
+    e.preventDefault();
+    await submitAskAI();
   };
 
-  const requestDeleteHighlight = (hlId: number) => {
-    setDeleteHighlightTargetId(hlId);
-  };
-
-  const confirmDeleteHighlight = async () => {
-    if (deleteHighlightTargetId === null) return;
-    setDeletingHighlight(true);
-    try {
-      await deleteHighlight(deleteHighlightTargetId);
-      setHighlights((prev) => prev.filter((h) => h.id !== deleteHighlightTargetId));
-      setDeleteHighlightTargetId(null);
-      toast.success('Highlight removed.');
-    } catch (err: unknown) {
-      toast.error(err instanceof Error ? err.message : 'Failed to delete highlight.');
-    } finally {
-      setDeletingHighlight(false);
+  useEffect(() => {
+    if (isRightExpanded && (chatHistory.length > 0 || aiLoading)) {
+      chatEndRef.current?.scrollIntoView({ behavior: 'smooth', block: 'end' });
     }
-  };
+  }, [isRightExpanded, chatHistory.length, aiLoading]);
 
   const handleCopyToClipboard = async (text: string, successMessage: string) => {
     try {
@@ -457,7 +374,6 @@ export default function ReaderPage() {
   useEffect(() => {
     const handleEsc = (e: KeyboardEvent) => {
       if (e.key !== 'Escape') return;
-      if (deleteHighlightTargetId !== null) return;
 
       if (isIngestOpen) {
         e.preventDefault();
@@ -488,11 +404,11 @@ export default function ReaderPage() {
 
     window.addEventListener('keydown', handleEsc);
     return () => window.removeEventListener('keydown', handleEsc);
-  }, [isIngestOpen, isRightExpanded, deleteHighlightTargetId, tooltipState.visible]);
+  }, [isIngestOpen, isRightExpanded, tooltipState.visible]);
 
   // Paragraph highlights parser
   const renderParagraphWithHighlights = (paragraphText: string) => {
-    const matchingHighlights = highlights.filter((h) => 
+    const matchingHighlights = highlights.filter((h) =>
       paragraphText.includes(h.selected_text)
     );
 
@@ -522,9 +438,6 @@ export default function ReaderPage() {
                 onClick={(e) => {
                   e.stopPropagation();
                   setSelectedText(part);
-                  if (match.note) {
-                    setNoteText(match.note);
-                  }
                 }}
                 className={`${colorClass} px-0.5 rounded cursor-pointer relative group transition-colors duration-150`}
                 title={match.note || undefined}
@@ -578,16 +491,16 @@ export default function ReaderPage() {
 
   return (
     <div className="flex h-screen bg-background text-foreground font-sans transition-colors duration-200 overflow-hidden relative">
-      
+
       {/* 1. LEFT SIDEBAR (Navigation) */}
-      <aside 
+      <aside
         className={`transition-all duration-300 ${isLeftExpanded ? 'w-64' : 'w-16'} bg-sidebar border-r border-border flex flex-col h-full shrink-0 select-none overflow-hidden`}
       >
         {/* Header Title */}
         <div className={`p-4 border-b border-border flex items-center ${isLeftExpanded ? 'justify-between' : 'justify-center'}`}>
-          <Link 
+          <Link
             href="/dashboard"
-            className={`flex items-center gap-2.5 group ${!isLeftExpanded ? 'justify-center' : ''}`} 
+            className={`flex items-center gap-2.5 group ${!isLeftExpanded ? 'justify-center' : ''}`}
             title="AARC Reading Companion — Back to Library"
           >
             <div className="w-9 h-9 rounded-xl bg-accent flex items-center justify-center shadow-md group-hover:scale-105 transition-transform duration-200 shrink-0">
@@ -652,7 +565,7 @@ export default function ReaderPage() {
                 Discover
               </span>
             )}
-            <Link 
+            <Link
               href="/dashboard"
               title="Library"
               onClick={(e) => { if (!isLeftExpanded) { e.preventDefault(); setIsLeftExpanded(true); } }}
@@ -661,7 +574,7 @@ export default function ReaderPage() {
               <Library className="w-4 h-4 text-accent shrink-0" />
               {isLeftExpanded && <span className="whitespace-nowrap">Library</span>}
             </Link>
-            <Link 
+            <Link
               href="/vocabulary"
               title="Vocabulary"
               onClick={(e) => { if (!isLeftExpanded) { e.preventDefault(); setIsLeftExpanded(true); } }}
@@ -693,7 +606,7 @@ export default function ReaderPage() {
                 Saved Archives
               </span>
             )}
-            <Link 
+            <Link
               href="/dashboard"
               title="All Articles"
               onClick={(e) => { if (!isLeftExpanded) { e.preventDefault(); setIsLeftExpanded(true); } }}
@@ -732,11 +645,10 @@ export default function ReaderPage() {
               <button
                 type="button"
                 onClick={() => setTheme('light')}
-                className={`py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer ${
-                  theme === 'light'
-                    ? 'bg-theme-active-bg text-theme-active-text shadow-2xs font-bold border border-theme-active-border'
-                    : 'text-muted hover:text-foreground hover:bg-foreground/5 border border-transparent'
-                }`}
+                className={`py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer ${theme === 'light'
+                  ? 'bg-theme-active-bg text-theme-active-text shadow-2xs font-bold border border-theme-active-border'
+                  : 'text-muted hover:text-foreground hover:bg-foreground/5 border border-transparent'
+                  }`}
                 title="Light theme"
               >
                 <Sun className="w-3.5 h-3.5" />
@@ -745,11 +657,10 @@ export default function ReaderPage() {
               <button
                 type="button"
                 onClick={() => setTheme('sepia')}
-                className={`py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer ${
-                  theme === 'sepia'
-                    ? 'bg-theme-active-bg text-theme-active-text shadow-2xs font-bold border border-theme-active-border'
-                    : 'text-muted hover:text-foreground hover:bg-foreground/5 border border-transparent'
-                }`}
+                className={`py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer ${theme === 'sepia'
+                  ? 'bg-theme-active-bg text-theme-active-text shadow-2xs font-bold border border-theme-active-border'
+                  : 'text-muted hover:text-foreground hover:bg-foreground/5 border border-transparent'
+                  }`}
                 title="Sepia theme"
               >
                 <Eye className="w-3.5 h-3.5" />
@@ -758,11 +669,10 @@ export default function ReaderPage() {
               <button
                 type="button"
                 onClick={() => setTheme('dark')}
-                className={`py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer ${
-                  theme === 'dark'
-                    ? 'bg-theme-active-bg text-theme-active-text shadow-2xs font-bold border border-theme-active-border'
-                    : 'text-muted hover:text-foreground hover:bg-foreground/5 border border-transparent'
-                }`}
+                className={`py-1.5 rounded-lg text-xs font-semibold flex items-center justify-center gap-1 transition-all cursor-pointer ${theme === 'dark'
+                  ? 'bg-theme-active-bg text-theme-active-text shadow-2xs font-bold border border-theme-active-border'
+                  : 'text-muted hover:text-foreground hover:bg-foreground/5 border border-transparent'
+                  }`}
                 title="Dark theme"
               >
                 <Moon className="w-3.5 h-3.5" />
@@ -835,474 +745,286 @@ export default function ReaderPage() {
       </aside>
 
       {/* 2. CENTER CANVAS (Flex-1, Distraction-free reader text layout) */}
-      <main 
+      <main
         onMouseUp={handleMouseUp}
-        className={`flex-1 w-full px-6 md:px-12 transition-all duration-300 overflow-y-auto h-full bg-background flex flex-col ${
-          isRightExpanded ? 'mr-80' : 'mr-0'
-        }`}
+        className={`flex-1 w-full px-6 md:px-12 transition-all duration-300 overflow-y-auto h-full bg-background flex flex-col ${isRightExpanded ? 'mr-80' : 'mr-0'
+          }`}
       >
         <div className="w-full max-w-5xl mx-auto py-12 md:py-16 flex flex-col">
-          <article 
+          <article
             onMouseUp={handleMouseUp}
             className="flex flex-col"
           >
-          {/* Source url meta */}
-          <div className="flex flex-wrap items-center gap-3 mb-4">
-            {article.media_type === 'video' ? (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-badge-video-bg text-badge-video-text border border-badge-video-text/20">
-                <PlayCircle className="w-3 h-3" />
-                Video
-              </span>
+            {/* Source url meta */}
+            <div className="flex flex-wrap items-center gap-3 mb-4">
+              {article.media_type === 'video' ? (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-badge-video-bg text-badge-video-text border border-badge-video-text/20">
+                  <PlayCircle className="w-3 h-3" />
+                  Video
+                </span>
+              ) : (
+                <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-badge-article-bg text-badge-article-text border border-badge-article-text/20">
+                  <FileText className="w-3 h-3" />
+                  Article
+                </span>
+              )}
+              <div className="flex items-center gap-1.5 text-[10px] font-bold text-accent uppercase tracking-widest">
+                <Clock className="w-3.5 h-3.5" />
+                <span>{article.reading_time ? `${article.reading_time} MIN READ` : '1 MIN READ'}</span>
+              </div>
+              <span className="text-muted/60 text-xs">•</span>
+              <a
+                href={article.original_url}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="text-[11px] font-bold text-muted hover:text-accent uppercase tracking-wider transition-colors"
+              >
+                View Source URL
+              </a>
+              <button
+                type="button"
+                onClick={() => handleCopyToClipboard(article.original_url, 'Link copied to clipboard.')}
+                className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider text-muted hover:text-accent hover:bg-foreground/5 border border-transparent hover:border-border transition-colors cursor-pointer"
+                title="Copy Source Link"
+                aria-label="Copy source link"
+              >
+                <Link2 className="w-3 h-3" />
+                <span>Copy Link</span>
+              </button>
+            </div>
+
+            {/* Title */}
+            <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-8 text-foreground font-serif">
+              {article.title}
+            </h1>
+
+            {/* Sticky Read Aloud Audio Player */}
+            <AudioPlayer
+              articleText={cleanText}
+              onHighlight={handleAudioHighlight}
+              onPlayingChange={setIsPlaying}
+            />
+
+            {/* Article Content Container with clean, readable typography */}
+            {isPlaying || highlight.index > -1 ? (
+              <div
+                className={`max-w-none ${typoConfig.font} ${typoConfig.sizeClass || 'text-lg md:text-xl'} ${typoConfig.lineHeightClass || 'leading-loose'} ${typoConfig.trackingClass || 'tracking-normal'} text-foreground whitespace-pre-line antialiased transition-all duration-200`}
+              >
+                {highlight.index > -1 && highlightedAudioText ? (
+                  <>
+                    <span>{beforeAudioText}</span>
+                    <mark
+                      ref={activeWordRef}
+                      className="bg-accent/25 text-foreground rounded-sm px-1 py-0.5 transition-all duration-200"
+                    >
+                      {highlightedAudioText}
+                    </mark>
+                    <span>{afterAudioText}</span>
+                  </>
+                ) : (
+                  <span>{cleanText}</span>
+                )}
+              </div>
             ) : (
-              <span className="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider bg-badge-article-bg text-badge-article-text border border-badge-article-text/20">
-                <FileText className="w-3 h-3" />
-                Article
-              </span>
+              <div
+                className={`max-w-none ${typoConfig.font} ${typoConfig.sizeClass || 'text-lg md:text-xl'} ${typoConfig.lineHeightClass || 'leading-loose'} ${typoConfig.trackingClass || 'tracking-normal'} text-foreground/90 space-y-6 antialiased transition-all duration-200`}
+              >
+                {article.clean_content ? (
+                  article.clean_content.split('\n\n').map((paragraph, index) => {
+                    const trimmed = paragraph.trim();
+                    if (!trimmed) return null;
+
+                    return (
+                      <p key={index}>
+                        {renderParagraphWithHighlights(trimmed)}
+                      </p>
+                    );
+                  })
+                ) : (
+                  <p className="italic text-muted">No content available.</p>
+                )}
+              </div>
             )}
-            <div className="flex items-center gap-1.5 text-[10px] font-bold text-accent uppercase tracking-widest">
-              <Clock className="w-3.5 h-3.5" />
-              <span>{article.reading_time ? `${article.reading_time} MIN READ` : '1 MIN READ'}</span>
-            </div>
-            <span className="text-muted/60 text-xs">•</span>
-            <a
-              href={article.original_url}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-[11px] font-bold text-muted hover:text-accent uppercase tracking-wider transition-colors"
-            >
-              View Source URL
-            </a>
-            <button
-              type="button"
-              onClick={() => handleCopyToClipboard(article.original_url, 'Link copied to clipboard.')}
-              className="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-bold uppercase tracking-wider text-muted hover:text-accent hover:bg-foreground/5 border border-transparent hover:border-border transition-colors cursor-pointer"
-              title="Copy Source Link"
-              aria-label="Copy source link"
-            >
-              <Link2 className="w-3 h-3" />
-              <span>Copy Link</span>
-            </button>
-          </div>
-
-          {/* Title */}
-          <h1 className="text-4xl md:text-5xl font-bold tracking-tight mb-8 text-foreground font-serif">
-            {article.title}
-          </h1>
-
-          {/* Sticky Read Aloud Audio Player */}
-          <AudioPlayer
-            articleText={cleanText}
-            onHighlight={handleAudioHighlight}
-            onPlayingChange={setIsPlaying}
-          />
-
-          {/* Article Content Container with clean, readable typography */}
-          {isPlaying || highlight.index > -1 ? (
-            <div 
-              className={`max-w-none ${typoConfig.font} ${typoConfig.sizeClass || 'text-lg md:text-xl'} ${typoConfig.lineHeightClass || 'leading-loose'} ${typoConfig.trackingClass || 'tracking-normal'} text-foreground whitespace-pre-line antialiased transition-all duration-200`}
-            >
-              {highlight.index > -1 && highlightedAudioText ? (
-                <>
-                  <span>{beforeAudioText}</span>
-                  <mark 
-                    ref={activeWordRef}
-                    className="bg-accent/25 text-foreground rounded-sm px-1 py-0.5 transition-all duration-200"
-                  >
-                    {highlightedAudioText}
-                  </mark>
-                  <span>{afterAudioText}</span>
-                </>
-              ) : (
-                <span>{cleanText}</span>
-              )}
-            </div>
-          ) : (
-            <div 
-              className={`max-w-none ${typoConfig.font} ${typoConfig.sizeClass || 'text-lg md:text-xl'} ${typoConfig.lineHeightClass || 'leading-loose'} ${typoConfig.trackingClass || 'tracking-normal'} text-foreground/90 space-y-6 antialiased transition-all duration-200`}
-            >
-              {article.clean_content ? (
-                article.clean_content.split('\n\n').map((paragraph, index) => {
-                  const trimmed = paragraph.trim();
-                  if (!trimmed) return null;
-                  
-                  return (
-                    <p key={index}>
-                      {renderParagraphWithHighlights(trimmed)}
-                    </p>
-                  );
-                })
-              ) : (
-                <p className="italic text-muted">No content available.</p>
-              )}
-            </div>
-          )}
-        </article>
+          </article>
         </div>
       </main>
 
-      {/* 3. RIGHT SIDEBAR (Anchored Permanent AI Assistant & Notes Sidebar) */}
-      <aside className={`transition-all duration-300 fixed right-0 top-0 h-screen z-40 ${isRightExpanded ? 'translate-x-0 w-80' : 'translate-x-full w-80'} bg-sidebar/95 backdrop-blur-md text-foreground border-l border-border flex flex-col shrink-0 select-none overflow-hidden shadow-2xl`}>
-        {/* Sidebar Header */}
-        <div className="p-4 border-b border-border flex items-center justify-between shrink-0">
-          <div className="flex items-center gap-2">
-            <div className={`w-7 h-7 rounded-lg flex items-center justify-center transition-colors ${
-              isChatMode ? 'bg-accent text-accent-foreground shadow-sm' : 'bg-nav-active-bg text-nav-active-text'
-            }`}>
-              <ReadingGlassesIcon animated={false} className="w-5 h-5" />
-            </div>
-            <div>
-              <h3 className="font-extrabold text-xs text-foreground tracking-tight leading-none">
-                AARC Assistant
-              </h3>
-              <span className="text-[9px] text-muted font-bold uppercase tracking-widest">
-                {isChatMode ? 'Chat Mode Active' : 'AI Chat & Notes'}
-              </span>
-            </div>
-          </div>
-          <div className="flex items-center gap-1.5">
-            {activeHighlight && (
-              <span className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-md bg-nav-active-bg text-nav-active-text border border-accent/25">
-                Passage Active
-              </span>
-            )}
-            {chatHistory.length > 0 && (
-              <button
-                type="button"
-                onClick={() => {
-                  setChatHistory([]);
-                  setSelectedText('');
-                  setAiError('');
-                }}
-                className="px-2 py-0.5 text-[9px] font-bold uppercase tracking-wider rounded-md text-muted hover:text-foreground hover:bg-foreground/5 transition-colors cursor-pointer"
-                title="Reset chat to article summary"
-              >
-                Reset
-              </button>
-            )}
-            <button
-              type="button"
-              onClick={() => setIsRightExpanded(false)}
-              className="p-1.5 hover:bg-foreground/5 text-muted hover:text-foreground rounded-lg transition-colors cursor-pointer ml-1"
-              title="Collapse Reading Assistant"
-              aria-label="Collapse Reading Assistant"
+      {/* 3. RIGHT SIDEBAR (Minimalist Reading Assistant: Summary + Clean Q&A) */}
+      <aside
+        aria-label="Reading Assistant"
+        className={`transition-all duration-300 fixed right-0 top-0 h-screen z-40 w-80 max-w-[92vw] ${
+          isRightExpanded ? 'translate-x-0' : 'translate-x-full'
+        } border-l flex flex-col shrink-0 overflow-hidden shadow-2xl backdrop-blur-md`}
+        style={{
+          backgroundColor: 'var(--bg-canvas)',
+          borderColor: 'var(--border-subtle)',
+          color: 'var(--text-primary)',
+        }}
+      >
+        {/* Clean Header */}
+        <div
+          className="px-5 py-4 border-b flex items-center justify-between shrink-0"
+          style={{ borderColor: 'var(--border-subtle)' }}
+        >
+          <div className="flex items-center gap-2.5">
+            <ReadingGlassesIcon
+              animated={false}
+              className="w-5 h-5 text-[var(--accent-brand)] shrink-0"
+            />
+            <h3
+              className="font-serif font-bold text-sm tracking-tight leading-none"
+              style={{ color: 'var(--text-primary)' }}
             >
-              <PanelRightClose className="w-4 h-4" />
-            </button>
+              Reading Assistant
+            </h3>
           </div>
+          <button
+            type="button"
+            onClick={() => setIsRightExpanded(false)}
+            className="p-1.5 rounded-lg text-muted hover:text-[var(--text-primary)] hover:bg-foreground/5 transition-colors cursor-pointer"
+            title="Close Reading Assistant"
+            aria-label="Close Reading Assistant"
+          >
+            <X className="w-4 h-4" />
+          </button>
         </div>
 
-        {/* Scrollable Chat History & Annotations Content */}
-        <div className="flex-1 overflow-y-auto p-4 space-y-5 scrollbar-thin flex flex-col">
-          {/* Active Selected Passage Context Card */}
-          {activeHighlight && (
-            <div className="bg-surface border border-accent/25 rounded-2xl p-3 text-xs space-y-1.5 animate-fadeIn">
-              <div className="flex items-center justify-between">
-                <span className="text-[9px] font-bold text-accent uppercase tracking-widest flex items-center gap-1">
-                  <BookOpen className="w-3 h-3" />
-                  Selected Passage Context
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setSelectedText('')}
-                  className="text-[9px] text-muted hover:text-foreground font-semibold uppercase tracking-wider cursor-pointer"
-                >
-                  Clear
-                </button>
-              </div>
-              <p className="text-body italic text-[11px] leading-relaxed line-clamp-3">
-                &ldquo;{activeHighlight}&rdquo;
-              </p>
-            </div>
-          )}
-
-          {/* Passage Summary Text Box */}
-          {(summarizeLoading || noteText) && (
-            <div className="bg-surface border border-border rounded-2xl p-3.5 space-y-2.5 shadow-sm animate-fadeIn">
-              <div className="flex items-center justify-between">
-                <span className="text-[9px] font-bold text-accent uppercase tracking-widest flex items-center gap-1">
-                  <Sparkles className="w-3 h-3 fill-accent/20" />
-                  Passage Summary
-                </span>
-                {summarizeLoading && (
-                  <PageFlipLoader size="xs" layout="horizontal" text="Summarizing..." textClassName="text-[10px] text-accent" />
-                )}
-              </div>
-              <textarea
-                value={noteText}
-                onChange={(e) => setNoteText(e.target.value)}
-                placeholder={summarizeLoading ? "Generating AI summary of passage..." : "Review or modify summary notes..."}
-                disabled={summarizeLoading}
-                rows={3}
-                className="w-full bg-input-bg border border-border text-foreground placeholder-muted rounded-xl p-2.5 focus:outline-none focus:ring-1 focus:ring-accent text-xs resize-none"
-              />
-              <div className="flex items-center justify-between pt-1">
-                <div className="flex items-center gap-1.5">
-                  {['yellow', 'pink', 'green', 'blue'].map((color) => {
-                    let cBg = 'bg-yellow-400';
-                    if (color === 'pink') cBg = 'bg-pink-400';
-                    if (color === 'green') cBg = 'bg-emerald-400';
-                    if (color === 'blue') cBg = 'bg-accent';
-                    return (
-                      <button
-                        key={color}
-                        type="button"
-                        onClick={() => setSelectedColor(color)}
-                        className={`w-4 h-4 rounded-full cursor-pointer transition-transform ${cBg} ${
-                          selectedColor === color ? 'ring-2 ring-accent scale-110' : 'hover:scale-105 opacity-70'
-                        }`}
-                      />
-                    );
-                  })}
-                </div>
-                <button
-                  type="button"
-                  onClick={handleAddNoteSubmit}
-                  disabled={!noteText.trim()}
-                  className="px-3 py-1 bg-accent hover:bg-accent-hover text-accent-foreground font-bold rounded-lg text-[10px] uppercase tracking-wider transition-colors disabled:opacity-40 cursor-pointer shadow-sm"
-                >
-                  Save Highlight
-                </button>
-              </div>
-            </div>
-          )}
-
-          {/* Chat Conversation History (Expands to take up the space where summary was) */}
-          {chatHistory.length > 0 && (
-            <div className="space-y-3 flex-1 animate-fadeIn">
-              <div className="flex items-center justify-between">
-                <span className="text-[10px] font-bold text-muted uppercase tracking-widest block">
-                  Conversation
-                </span>
-                <button
-                  type="button"
-                  onClick={() => setChatHistory([])}
-                  className="text-[9px] font-bold uppercase tracking-wider text-muted hover:text-foreground transition-colors cursor-pointer"
-                >
-                  Clear Chat
-                </button>
-              </div>
-              {chatHistory.map((msg, idx) => (
-                <div
-                  key={idx}
-                  className={`rounded-2xl p-3.5 space-y-1.5 text-xs ${
-                    msg.role === 'user'
-                      ? 'bg-nav-active-bg border border-accent/20 ml-4'
-                      : 'bg-surface border border-border mr-2 shadow-sm'
-                  }`}
-                >
-                  <div className="flex items-center justify-between">
-                    <span className="text-[9px] font-bold uppercase tracking-wider text-accent">
-                      {msg.role === 'user' ? 'You' : 'AARC AI'}
-                    </span>
-                    {msg.role === 'assistant' && (
-                      <div className="flex items-center gap-2">
-                        <button
-                          type="button"
-                          onClick={() => handleCopyToClipboard(msg.content, 'AI response copied to clipboard.')}
-                          className="text-[9px] text-muted hover:text-accent flex items-center gap-1 font-bold uppercase tracking-wider cursor-pointer"
-                          title="Copy AI response"
-                        >
-                          <Copy className="w-2.5 h-2.5" />
-                          Copy
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleSaveChatAnswerToNotebook(msg.content, msg.context)}
-                          className="text-[9px] text-muted hover:text-accent flex items-center gap-1 font-bold uppercase tracking-wider cursor-pointer"
-                          title="Save response to highlights notebook"
-                        >
-                          <Check className="w-2.5 h-2.5" />
-                          Save Note
-                        </button>
-                      </div>
-                    )}
-                  </div>
-                  {msg.context && msg.role === 'user' && (
-                    <p className="text-[10px] text-muted italic line-clamp-1 border-l-2 border-accent/40 pl-1.5">
-                      &ldquo;{msg.context}&rdquo;
-                    </p>
-                  )}
-                  <p className="text-foreground leading-relaxed whitespace-pre-line">
-                    {msg.content}
-                  </p>
-                </div>
-              ))}
-            </div>
-          )}
-
-          {/* Active Highlight Empty Chat Prompt */}
-          {chatHistory.length === 0 && activeHighlight && !noteText && !summarizeLoading && (
-            <div className="bg-surface border border-dashed border-accent/30 rounded-2xl p-4 text-center space-y-2 animate-fadeIn">
-              <div className="w-8 h-8 rounded-full bg-nav-active-bg flex items-center justify-center text-nav-active-text mx-auto">
-                <MessageCircle className="w-4 h-4" />
-              </div>
-              <p className="text-xs font-semibold text-foreground">Passage Linked to Chat</p>
-              <p className="text-[11px] text-body leading-relaxed max-w-[220px] mx-auto">
-                Ask a question about this selection below or choose an action.
-              </p>
-              <div className="flex items-center justify-center gap-2 pt-1">
-                <button
-                  type="button"
-                  onClick={triggerSummarize}
-                  className="px-2.5 py-1 bg-warning-bg hover:opacity-90 text-warning-text border border-warning-border rounded-lg text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
-                >
-                  📝 Summarize
-                </button>
-                <button
-                  type="button"
-                  onClick={triggerAskAI}
-                  className="px-2.5 py-1 bg-nav-active-bg hover:bg-accent hover:text-accent-foreground text-nav-active-text border border-accent/25 rounded-lg text-[10px] font-bold uppercase tracking-wider transition-colors cursor-pointer"
-                >
-                  💬 Ask AI
-                </button>
-              </div>
-            </div>
-          )}
-
-          {aiLoading && (
-            <div className="flex items-center p-3 bg-nav-active-bg border border-accent/25 rounded-2xl animate-fadeIn">
-              <PageFlipLoader
-                size="sm"
-                layout="horizontal"
-                text="Thinking..."
-                textClassName="text-nav-active-text font-semibold"
-              />
-            </div>
-          )}
-          {aiError && (
-            <div className="p-3 bg-danger-bg border border-danger-border rounded-2xl text-xs text-danger-text animate-fadeIn">
-              {aiError}
-            </div>
-          )}
-
-          {/* Groq Article Executive Summary: ONLY visible if user has NOT highlighted text AND user has NOT started a chat */}
-          {!activeHighlight && chatHistory.length === 0 && article?.summary && article.summary.bullet_points.length > 0 && (
-            <div className="pt-2 border-t border-border animate-fadeIn">
-              <h3 className="font-extrabold text-[10px] text-accent uppercase tracking-widest mb-3 flex items-center gap-1.5">
-                <Sparkles className="w-3.5 h-3.5 fill-accent/20" />
-                Article Executive Summary
-              </h3>
-              <ul className="space-y-2.5 text-xs text-body pl-4 list-disc marker:text-accent/80 leading-relaxed">
+        {/* Scrollable Content: Article Summary + Clean Q&A Thread */}
+        <div className="flex-1 overflow-y-auto p-4 space-y-5 flex flex-col">
+          {/* Section 1 — Article Summary */}
+          <section
+            aria-label="Article Summary"
+            className="rounded-2xl p-4 space-y-2.5"
+            style={{
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid var(--border-subtle)',
+            }}
+          >
+            <h4
+              className="text-[10px] font-bold uppercase tracking-widest"
+              style={{ color: 'var(--accent-brand)' }}
+            >
+              Article Summary
+            </h4>
+            {article.summary && article.summary.bullet_points.length > 0 ? (
+              <ul
+                className="space-y-2 text-xs leading-relaxed pl-4 list-disc marker:text-[var(--accent-brand)]/75"
+                style={{ color: 'var(--text-secondary, var(--text-body))' }}
+              >
                 {article.summary.bullet_points.map((bullet, idx) => (
                   <li key={idx}>{bullet}</li>
                 ))}
               </ul>
-            </div>
-          )}
-
-          {/* Topic Tags */}
-          {article && article.tags.length > 0 && (
-            <div>
-              <h3 className="font-extrabold text-[10px] text-accent uppercase tracking-widest mb-3 flex items-center gap-1.5">
-                <TagIcon className="w-3.5 h-3.5" />
-                Topic Tags
-              </h3>
-              <div className="flex flex-wrap gap-1.5">
-                {article.tags.map((t) => (
-                  <span
-                    key={t.id}
-                    className="px-2.5 py-1 text-[10px] font-bold uppercase rounded-lg bg-tag-bg border border-tag-border text-body"
-                  >
-                    {t.name}
-                  </span>
-                ))}
-              </div>
-            </div>
-          )}
-
-          {/* Digital Notebook Annotations / Highlights */}
-          <div>
-            <h3 className="font-extrabold text-[10px] text-accent uppercase tracking-widest mb-3 flex items-center gap-1.5">
-              <MessageSquare className="w-3.5 h-3.5" />
-              Saved Highlights ({highlights.length})
-            </h3>
-            {highlights.length === 0 ? (
-              <div className="text-center py-6 text-muted text-xs italic border border-dashed border-border rounded-2xl p-4">
-                Select text in the reader canvas to summarize, ask AI, or highlight.
-              </div>
             ) : (
-              <div className="space-y-3">
-                {highlights.map((hl) => {
-                  let dotColor = 'bg-yellow-400';
-                  if (hl.color === 'pink') dotColor = 'bg-pink-400';
-                  if (hl.color === 'green') dotColor = 'bg-emerald-400';
-                  if (hl.color === 'blue') dotColor = 'bg-accent';
-
-                  return (
-                    <div
-                      key={hl.id}
-                      className="bg-surface border border-border rounded-2xl p-3.5 relative group hover:border-accent/40 transition-colors shadow-sm"
-                    >
-                      <div className="flex items-center gap-1.5 mb-1.5">
-                        <span className={`w-2 h-2 rounded-full ${dotColor}`}></span>
-                        <span className="text-[9px] text-muted font-bold uppercase tracking-wider">
-                          Annotated Highlight
-                        </span>
-                        <button
-                          type="button"
-                          onClick={() => requestDeleteHighlight(hl.id)}
-                          className="absolute top-3 right-3 p-1 text-muted/60 hover:text-danger-text rounded-lg opacity-0 group-hover:opacity-100 transition-all cursor-pointer"
-                          title="Delete Highlight"
-                        >
-                          <Trash2 className="w-3.5 h-3.5" />
-                        </button>
-                      </div>
-                      <p className="text-xs italic text-body border-l border-border pl-2 mb-1.5 line-clamp-3 leading-relaxed">
-                        &ldquo;{hl.selected_text}&rdquo;
-                      </p>
-                      {hl.note && (
-                        <div className="mt-2 pt-2 border-t border-border">
-                          <p className="text-xs text-foreground font-medium leading-relaxed whitespace-pre-line">
-                            {hl.note}
-                          </p>
-                        </div>
-                      )}
-                    </div>
-                  );
-                })}
+              <div className="py-1">
+                <PageFlipLoader size="sm" layout="horizontal" text="Generating summary..." />
               </div>
             )}
-          </div>
+          </section>
+
+          {/* Section 2 — Clean Q&A Thread */}
+          {(chatHistory.length > 0 || aiLoading || aiError) && (
+            <section aria-label="Q&A Thread" className="space-y-4 pt-1">
+              {chatHistory.map((msg, idx) => (
+                <div
+                  key={idx}
+                  className={`space-y-1 animate-fadeIn ${
+                    msg.role === 'assistant'
+                      ? 'pl-3 border-l-2 border-[var(--accent-brand)]/45'
+                      : 'pt-1'
+                  }`}
+                >
+                  <span
+                    className="block text-[10px] font-bold uppercase tracking-widest"
+                    style={{
+                      color:
+                        msg.role === 'assistant'
+                          ? 'var(--accent-brand)'
+                          : 'var(--text-muted)',
+                    }}
+                  >
+                    {msg.role === 'user' ? 'You' : 'Reading Assistant'}
+                  </span>
+                  <p
+                    className="text-xs leading-relaxed whitespace-pre-line"
+                    style={{
+                      color:
+                        msg.role === 'assistant'
+                          ? 'var(--text-primary)'
+                          : 'var(--text-secondary, var(--text-body))',
+                    }}
+                  >
+                    {msg.content}
+                  </p>
+                </div>
+              ))}
+
+              {aiLoading && (
+                <div className="pl-3 border-l-2 border-[var(--accent-brand)]/35 py-1 animate-fadeIn">
+                  <PageFlipLoader size="sm" layout="horizontal" text="Thinking..." />
+                </div>
+              )}
+
+              {aiError && (
+                <p className="text-xs text-[var(--danger-text)] leading-relaxed animate-fadeIn">
+                  {aiError}
+                </p>
+              )}
+
+              <div ref={chatEndRef} />
+            </section>
+          )}
         </div>
 
-        {/* Sticky Bottom Chat Input Bar */}
-        <form onSubmit={handleAskAISubmit} className="p-3 border-t border-border bg-sidebar shrink-0 space-y-2">
-          <div className="flex items-center gap-2 bg-input-bg border border-border rounded-2xl px-3 py-1.5 focus-within:border-accent transition-colors">
-            <input
+        {/* Pinned Bottom Q&A Input Box */}
+        <form
+          onSubmit={handleAskAISubmit}
+          className="p-4 border-t shrink-0"
+          style={{
+            borderColor: 'var(--border-subtle)',
+            backgroundColor: 'var(--bg-canvas)',
+          }}
+        >
+          <div
+            className="flex items-end gap-2 rounded-2xl px-3 py-2 focus-within:border-[var(--accent-brand)] transition-colors"
+            style={{
+              backgroundColor: 'var(--bg-card)',
+              border: '1px solid var(--border-subtle)',
+            }}
+          >
+            <textarea
               ref={aiInputRef}
-              type="text"
+              rows={1}
               value={aiQuestion}
-              onChange={(e) => setAiQuestion(e.target.value)}
-              placeholder={activeHighlight ? "Ask about selected passage..." : "Ask AARC about this article..."}
-              className="flex-1 bg-transparent text-foreground placeholder-muted text-xs focus:outline-none py-1"
+              onChange={(e) => {
+                setAiQuestion(e.target.value);
+                e.target.style.height = 'auto';
+                e.target.style.height = `${Math.min(e.target.scrollHeight, 112)}px`;
+              }}
+              onKeyDown={(e) => {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                  e.preventDefault();
+                  void submitAskAI();
+                }
+              }}
+              placeholder="Ask anything about this article..."
               disabled={aiLoading}
+              className="flex-1 bg-transparent placeholder-muted text-xs leading-relaxed focus:outline-none py-1 resize-none max-h-28 overflow-y-auto"
+              style={{ color: 'var(--text-primary)' }}
             />
             <button
               type="submit"
               disabled={aiLoading || !aiQuestion.trim()}
-              className={`p-1.5 rounded-xl transition-colors disabled:opacity-40 cursor-pointer shadow-sm shrink-0 ${
-                aiLoading
-                  ? 'bg-nav-active-bg border border-accent/25'
-                  : 'bg-accent hover:bg-accent-hover text-accent-foreground'
-              }`}
-              title="Send message"
+              aria-label="Send message"
+              title="Send (Enter)"
+              className="p-2 rounded-xl transition-opacity hover:opacity-90 disabled:opacity-35 disabled:cursor-not-allowed cursor-pointer shrink-0"
+              style={{
+                backgroundColor: 'var(--accent-brand)',
+                color: 'var(--accent-foreground)',
+              }}
             >
-              {aiLoading ? (
-                <PageFlipLoader size="xs" />
-              ) : (
-                <Send className="w-3.5 h-3.5" />
-              )}
+              <Send className="w-3.5 h-3.5" />
             </button>
-          </div>
-          <div className="flex items-center justify-between px-1">
-            <span className="text-[9px] text-muted font-medium truncate max-w-[200px]">
-              {activeHighlight ? "Grounded on selection" : "Grounded on article"}
-            </span>
-            {activeHighlight && (
-              <span className="text-[9px] text-accent font-bold uppercase tracking-wider shrink-0">
-                Context Active
-              </span>
-            )}
           </div>
         </form>
       </aside>
@@ -1314,10 +1036,10 @@ export default function ReaderPage() {
 
       {/* JARGON BUSTER MAGIC TOOLTIP */}
       {tooltipState.visible && (
-        <div 
+        <div
           id="magic-tooltip"
-          style={{ 
-            left: tooltipState.x, 
+          style={{
+            left: tooltipState.x,
             top: tooltipState.y - 10,
           }}
           onMouseDown={(e) => e.stopPropagation()}
@@ -1355,11 +1077,10 @@ export default function ReaderPage() {
                     toast.error(err instanceof Error ? err.message : 'Failed to save to vocabulary.');
                   }
                 }}
-                className={`absolute top-0 right-0 p-1 rounded-md transition-colors cursor-pointer ${
-                  tooltipState.saved
-                    ? 'text-accent'
-                    : 'text-muted hover:text-foreground'
-                }`}
+                className={`absolute top-0 right-0 p-1 rounded-md transition-colors cursor-pointer ${tooltipState.saved
+                  ? 'text-accent'
+                  : 'text-muted hover:text-foreground'
+                  }`}
                 title={tooltipState.saved ? 'Saved to Vocabulary' : 'Save to Vocabulary'}
               >
                 <Bookmark className={`w-4 h-4 ${tooltipState.saved ? 'fill-accent text-accent' : ''}`} />
@@ -1382,7 +1103,7 @@ export default function ReaderPage() {
             onClick={(e) => e.stopPropagation()}
             className="max-w-md w-full bg-surface border border-border rounded-3xl p-6 shadow-2xl relative animate-scaleUp text-foreground"
           >
-            <button 
+            <button
               type="button"
               onClick={() => setIsIngestOpen(false)}
               aria-label="Close ingest modal"
@@ -1412,17 +1133,6 @@ export default function ReaderPage() {
           </div>
         </div>
       )}
-
-      {/* Delete Highlight Confirmation Dialog */}
-      <ConfirmDialog
-        open={deleteHighlightTargetId !== null}
-        title="Delete highlight?"
-        description="This will remove the highlight and any attached annotation note from this article."
-        confirmLabel="Delete"
-        loading={deletingHighlight}
-        onConfirm={confirmDeleteHighlight}
-        onCancel={() => !deletingHighlight && setDeleteHighlightTargetId(null)}
-      />
 
     </div>
   );
